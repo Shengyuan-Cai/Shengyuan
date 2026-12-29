@@ -70,25 +70,16 @@ sections:
     id: experience
     content:
       title: Experience
-      # In order of time. lon and lat place the stop on the map, bow bends the line that leads to it.
+      # The path on the map follows this order. lon and lat place the stop on the map, bow bends the line that leads to it.
       items:
         - years: 2018 – 2022
-          place: Jinan, China
-          lon: 117.0
-          lat: 36.7
+          place: Qingdao, China
+          lon: 120.4
+          lat: 36.1
           company: Shandong University
           role: BSc, Electrical and Information Engineering
           people: Dr. Qiang Wu
           focus: Graph convolutional networks with self-attention for graph feature analysis. Outstanding bachelor thesis (top 1%).
-        - years: 2021
-          place: Remote · Bethlehem, PA, USA
-          # Remote work: same place as the stop before, so no trip on the map
-          lon: 117.0
-          lat: 36.7
-          company: Lehigh University
-          role: Undergraduate research assistant
-          people: Dr. Yu Zhang
-          focus: Brain–computer interface algorithms under different distraction paradigms.
         - years: 2022 – 2023
           place: Shenzhen, China
           lon: 114.0
@@ -106,11 +97,20 @@ sections:
           role: Undergraduate research assistant
           people: Dr. Pengfei Wei
           focus: Relationship between neural activity and episodic behaviour under the influence of sepsis.
+        - years: 2021
+          place: Remote · Bethlehem, PA, USA
+          lon: -75.4
+          lat: 40.6
+          bow: -110
+          company: Lehigh University
+          role: Undergraduate research assistant
+          people: Dr. Yu Zhang
+          focus: Brain–computer interface algorithms under different distraction paradigms.
         - years: 2023 – 2024
           place: London, UK
           lon: -0.2
           lat: 51.5
-          bow: 60
+          bow: 45
           company: Imperial College London
           role: MRes Neurotechnology, Distinction
           people: Dr. Simon Schultz
