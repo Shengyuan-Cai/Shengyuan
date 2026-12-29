@@ -1,0 +1,23 @@
+{{/* Opening section: name, current position, links and the brain animation.
+     Script: assets/js/brain-scene.js. Styles: assets/scss/custom.scss */}}
+{{ $block := .wcBlock }}
+{{ $person_page := site.GetPage (printf "/authors/%s" $block.content.username) }}
+{{ $brain := resources.Get "media/opening/brain.bin" | fingerprint "md5" }}
+<div class="opening" data-brain="{{ $brain.RelPermalink }}">
+  <canvas id="opening-brain" aria-hidden="true"></canvas>
+  <canvas id="opening-activity" role="img" aria-label="{{ $block.content.description }}"></canvas>
+  <div class="opening-text">
+    <h1>{{ $person_page.Title }}</h1>
+    <p class="opening-position">{{ $block.content.position | markdownify }}</p>
+    <ul class="opening-icons">
+      {{ range $person_page.Params.social }}
+      {{ $prefix := cond (in (slice "fab" "fas" "far" "fal") .icon_pack) "fa" .icon_pack }}
+      {{ $scheme := (urls.Parse .link).Scheme }}
+      <li><a href="{{ cond (eq $scheme "") (.link | relLangURL) .link | safeURL }}" {{ if in (slice "http" "https") $scheme }}target="_blank" rel="noopener"{{ end }} aria-label="{{ with .label }}{{ . }}{{ else }}{{ .icon | humanize }}{{ end }}"><i class="{{ .icon_pack }} {{ $prefix }}-{{ .icon }}"></i></a></li>
+      {{ end }}
+    </ul>
+  </div>
+  <a class="opening-credit" href="https://atlas.brain-map.org/" target="_blank" rel="noopener">Brain: Allen CCFv3</a>
+</div>
+{{ $js := resources.Get "js/brain-scene.js" | minify | fingerprint "md5" }}
+<script src="{{ $js.RelPermalink }}" defer></script>

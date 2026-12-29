@@ -59,6 +59,7 @@ projects: []
 slides: example
 
 venue: "IEEE Transactions on Neural Systems and Rehabilitation Engineering"
+venue_short: "IEEE TNSRE"
 # Card in the homepage Projects section (layouts/partials/blocks/projects.html)
 figure:
   file: featured.png

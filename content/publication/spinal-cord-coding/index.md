@@ -30,6 +30,7 @@ tags:
 featured: false
 
 venue: "The Journal of Headache and Pain"
+venue_short: "J Headache Pain"
 # Card in the homepage Projects section (layouts/partials/blocks/projects.html)
 figure:
   file: figure.png

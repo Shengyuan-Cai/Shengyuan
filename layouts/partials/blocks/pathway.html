@@ -1,0 +1,37 @@
+{{/* Experience as a path across the world map: one compact row of stops below it.
+     Map: Natural Earth (public domain) as dots, in data/world_dots.json.
+     Script: assets/js/pathway.js. Styles: assets/scss/custom.scss */}}
+{{ $items := .wcBlock.content.items }}
+{{ $map := site.Data.world_dots }}
+<div class="col-12 pathway">
+  <svg class="pathway-map" viewBox="0 0 {{ $map.width }} {{ $map.height }}" aria-hidden="true">
+    <path class="pathway-land" d="{{ $map.dots }}"/>
+    <g class="pathway-lines"></g>
+    {{ range $i, $item := $items }}
+    {{ $x := mul (div (sub (float .lon) $map.west) (float (sub $map.east $map.west))) $map.width }}
+    {{ $y := mul (div (sub $map.north (float .lat)) (float (sub $map.north $map.south))) $map.height }}
+    <g class="pathway-stop" data-stop="{{ $i }}" data-x="{{ $x }}" data-y="{{ $y }}" data-bow="{{ .bow | default 0 }}" transform="translate({{ $x }} {{ $y }})">
+      <circle class="pathway-halo" r="9"/><circle class="pathway-dot" r="4"/>
+    </g>
+    {{ end }}
+    <circle class="pathway-traveller" r="3.4"/>
+  </svg>
+  <ol class="pathway-row">
+    {{ range $i, $item := $items }}
+    <li>
+      <button type="button" class="pathway-item" data-stop="{{ $i }}">
+        <span class="pathway-years">{{ .years }}</span>
+        <span class="pathway-place">{{ .place }}</span>
+        <span class="pathway-company">{{ .company }}</span>
+        <span class="pathway-role">{{ .role }}</span>
+        <span class="pathway-people">{{ .people }}</span>
+      </button>
+    </li>
+    {{ end }}
+  </ol>
+  <div class="pathway-details">
+    {{ range $i, $item := $items }}<p data-stop="{{ $i }}">{{ .focus | markdownify }}</p>{{ end }}
+  </div>
+</div>
+{{ $js := resources.Get "js/pathway.js" | minify | fingerprint "md5" }}
+<script src="{{ $js.RelPermalink }}" defer></script>

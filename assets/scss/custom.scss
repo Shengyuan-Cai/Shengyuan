@@ -13,6 +13,10 @@ body {
   --scene-ink: 40, 48, 58;
   --scene-paper: 246, 247, 248;
   --scene-private: 124, 77, 196;
+  --scene-thalamus: 27, 158, 119;
+  --scene-motor-1: 106, 96, 184;
+  --scene-motor-2: 208, 88, 0;
+  --scene-rose: 190, 60, 125;
   --scene-global: 21, 101, 192;
   --net-panel: rgba(255, 255, 255, 0.82);
   --net-bar: rgba(246, 247, 248, 0.85);
@@ -30,6 +34,10 @@ body.dark {
   --scene-ink: 232, 235, 240;
   --scene-paper: 43, 44, 48;
   --scene-private: 186, 156, 250;
+  --scene-thalamus: 58, 199, 155;
+  --scene-motor-1: 154, 144, 236;
+  --scene-motor-2: 245, 140, 60;
+  --scene-rose: 238, 130, 180;
   --scene-global: 110, 185, 250;
   --net-panel: rgba(38, 39, 43, 0.82);
   --net-bar: rgba(43, 44, 48, 0.85);
@@ -94,7 +102,7 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   max-width: 1080px;
 }
 
-// Opening section: layouts/partials/blocks/subspaces.html
+// Opening section: layouts/partials/blocks/opening.html
 #home {
   padding: 0;
 
@@ -112,7 +120,8 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   overflow: hidden;
 }
 
-#subspace-scene {
+#opening-brain,
+#opening-activity {
   position: absolute;
   top: 0;
   left: 0;
@@ -122,7 +131,7 @@ $heading-serif: Georgia, 'Times New Roman', serif;
 
 .opening-text {
   position: absolute;
-  top: 45%;
+  top: 81%;
   left: 50%;
   width: max-content;
   max-width: 92%;
@@ -146,7 +155,7 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   }
 }
 
-.opening-topic {
+.opening-position {
   display: inline-block;
   margin: 0.7rem 0 1rem;
   padding: 0 0.3rem 0.5rem;
@@ -154,6 +163,14 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   font-family: $heading-serif;
   font-size: clamp(1.05rem, 1.7vw, 1.5rem);
   font-style: italic;
+}
+
+.opening-credit {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.4rem;
+  font-size: 0.65rem;
+  color: RGBA(var(--scene-ink), 0.45);
 }
 
 .opening-icons {
@@ -180,22 +197,29 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   }
 }
 
-.opening-links a {
-  margin: 0 0.7rem;
-  font-size: 0.95rem;
-}
-
 @media (max-width: 767px) {
+  .opening {
+    max-height: 640px;
+  }
+
   .opening-text {
-    top: 52%;
+    top: 78%;
+  }
+
+  .opening-position {
+    font-size: 0.95rem;
+  }
+
+  .pathway-stop circle {
+    transform: scale(2);
+  }
+
+  .pathway-line {
+    stroke-width: 4;
   }
 
   .opening-icons {
     gap: 0.45rem;
-  }
-
-  .opening-links a {
-    margin: 0 0.45rem;
   }
 }
 
@@ -340,33 +364,193 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   transition: opacity 0.2s;
 }
 
-.tone-0 {
-  fill: RGB(var(--scene-ink));
+.brain-cloud .brain-word:hover {
+  text-decoration: underline;
 }
 
-.tone-1 {
-  fill: RGB(var(--scene-global));
+.brain-papers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1.4rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
 }
 
-.tone-2 {
-  fill: RGB(var(--scene-private));
+// One colour per paper. Pointing at a word highlights all words of its paper.
+$paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus', 3: '--scene-motor-2', 4: '--scene-rose');
+
+@each $paper, $color in $paper-colors {
+  .paper-#{$paper} {
+    color: RGB(var(#{$color}));
+    fill: RGB(var(#{$color}));
+  }
+
+  .brain-topics:has(.paper-#{$paper}:hover) .brain-word:not(.paper-#{$paper}) {
+    opacity: 0.25;
+  }
 }
 
-.brain-cloud:has(.brain-word:hover) .brain-word:not(:hover) {
+// Experience: layouts/partials/blocks/pathway.html
+#experience .container {
+  max-width: 1500px;
+}
+
+.pathway-map {
+  display: block;
+  width: 100%;
+  max-width: 1180px;
+  margin: -1.6rem auto 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.pathway-land {
+  fill: none;
+  stroke: RGBA(var(--scene-ink), 0.2);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.pathway-ghost,
+.pathway-line {
+  fill: none;
+  stroke: RGB(var(--scene-global));
+  stroke-linecap: round;
+}
+
+.pathway-ghost {
+  stroke-width: 1;
   opacity: 0.4;
 }
 
-// Contact
-#contact .fa-ul {
-  width: max-content;
-  max-width: 100%;
-  margin-left: auto;
-  margin-right: auto;
+.pathway-line {
+  stroke-width: 2;
+}
+
+.pathway-traveller,
+.pathway-dot {
+  fill: RGB(var(--scene-global));
+}
+
+.pathway-dot {
+  stroke: RGB(var(--scene-paper));
+  stroke-width: 1.4;
+}
+
+.pathway-halo {
+  fill: RGB(var(--scene-global));
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.pathway-stop {
+  cursor: pointer;
+
+  &.active .pathway-dot {
+    fill: RGB(var(--scene-motor-2));
+  }
+
+  &.active .pathway-halo {
+    fill: RGB(var(--scene-motor-2));
+    opacity: 0.3;
+  }
+}
+
+.pathway-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+.pathway-item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-top: 2px solid var(--net-border);
+  background: none;
+  color: RGBA(var(--scene-ink), 0.75);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+
+  span {
+    display: block;
+  }
+
+  &.active {
+    border-color: RGB(var(--scene-motor-2));
+    background: var(--net-panel);
+  }
+}
+
+.pathway-place {
+  font-size: 0.7rem;
+}
+
+.pathway-years {
+  font-weight: 700;
+  color: RGB(var(--scene-global));
+}
+
+.pathway-company {
+  margin-top: 0.15rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: RGB(var(--scene-ink));
+}
+
+.pathway-people {
+  font-style: italic;
+}
+
+.pathway-details {
+  display: grid;
+  margin-top: 0.6rem;
+  text-align: center;
+
+  p {
+    grid-area: 1 / 1;
+    margin: 0;
+    font-size: 0.85rem;
+    color: RGB(var(--scene-ink));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  p.active {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 991px) {
+  .pathway-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .pathway-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 // Visitor map (mapmyvisitors.com). The widget sets its colours inline, hence !important.
 #visitors {
-  padding-top: 0;
+  padding: 0 0 40px;
 }
 
 .visitors {

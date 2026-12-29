@@ -25,7 +25,7 @@
   const SPREAD_HOPS = 3;
   const HOP_DELAY = 190; // ms
   const CLICK_STRENGTH = 0.55;
-  const TEXT = 'h1, h2, h3, h4, p, li, .pub-list-item, .view-citation, .article-metadata, .brain-cloud';
+  const TEXT = 'h1, h2, h3, h4, p, li, .pub-list-item, .view-citation, .article-metadata, .brain-cloud, .pathway';
   const TEXT_MARGIN = 28; // px around text that is faded too
   const TEXT_FADE = 0.3; // share of the normal contrast that is left behind text
   const TEXT_CHECK_EVERY = 150; // ms
@@ -203,6 +203,7 @@
     const opening = document.querySelector('.opening');
     strength = opening ? Math.min(1, Math.max(0, 1 - (opening.getBoundingClientRect().bottom - 70) / (height * 0.6))) : 1;
     canvas.style.opacity = strength;
+    canvas.style.visibility = strength > 0 ? 'visible' : 'hidden';
   }
 
   function nearest(x, y, radius) {

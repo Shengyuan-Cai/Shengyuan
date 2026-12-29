@@ -41,7 +41,8 @@ education:
 social:
   - icon: envelope
     icon_pack: fas
-    link: '/#contact'
+    link: 'mailto:shengyuan@bccn-berlin.de'
+    label: Email
   - icon: twitter
     icon_pack: fab
     link: https://twitter.com/Shengyuan_Cai
@@ -69,7 +70,7 @@ social:
 highlight_name: true
 ---
 
-Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, in the [Connectivity and Dynamics Lab](https://cbn.charite.de/en/research/connectivity_and_dynamics_lab) of Dr. Yangfan Peng, co-supervised by Prof. Andrea Kühn. I also collaborate with Prof. Andrew Sharott at the University of Oxford. I am interested in the population dynamics underlying goal-directed movement, and in the private and global subspaces that brain regions share.
+Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, in the [Connectivity and Dynamics Lab](https://cbn.charite.de/en/research/connectivity_and_dynamics_lab) of Dr. Yangfan Peng, co-supervised by Prof. Andrea Kühn. I also collaborate with Prof. Andrew Sharott at the University of Oxford.
 {style="text-align: justify;"}
 
 I completed my MRes in Neurotechnology at Imperial College London with [Prof. Simon R. Schultz](https://scholar.google.com/citations?user=OGhN4WkAAAAJ&hl=en&oi=ao).

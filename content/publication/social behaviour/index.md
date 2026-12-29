@@ -77,6 +77,7 @@ projects: []
 slides: example
 
 venue: "Nature Machine Intelligence"
+venue_short: "Nature Machine Intelligence"
 # Card in the homepage Projects section (layouts/partials/blocks/projects.html)
 figure:
   file: featured.png

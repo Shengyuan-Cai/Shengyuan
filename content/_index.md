@@ -5,19 +5,14 @@ date: 2022-10-24
 type: landing
 
 sections:
-  - block: subspaces
+  - block: opening
     id: home
     content:
       username: admin
-      subtitle: Shared subspaces across the brain
+      position: PhD student at [Charité – Universitätsmedizin Berlin](https://www.charite.de/en/)
       description: >-
-        Animation of six brain regions. Pairs of regions feed small planes, the private shared subspaces.
-        All regions feed one large plane, the global shared subspace.
-      links:
-        - {name: About, url: '#about'}
-        - {name: Projects, url: '#projects'}
-        - {name: Topics, url: '#topics'}
-        - {name: Contact, url: '#contact'}
+        Animation of a transparent mouse brain with three highlighted regions. The regions move apart,
+        show activity of their own, and then the activity they share.
 
   - block: about.biography
     id: about
@@ -71,89 +66,64 @@ sections:
     content:
       title: Topics
 
-  - block: experience
+  - block: pathway
     id: experience
     content:
       title: Experience
-      # Date format for experience
-      #   Refer to https://wowchemy.com/docs/customization/#date-format
-      date_format: Jan 2006
-      # Experiences.
-      #   Add/remove as many `experience` items below as you like.
-      #   Required fields are `title`, `company`, and `date_start`.
-      #   Leave `date_end` empty if it's your current employer.
-      #   Begin multi-line descriptions with YAML's `|2-` multi-line prefix.
+      # In order of time. lon and lat place the stop on the map, bow bends the line that leads to it.
       items:
-
-        - title: PhD Student
-          company: Charité – Universitätsmedizin Berlin
-          company_url: 'https://www.charite.de/en/'
-          location: Berlin, Germany
-          date_start: '2024-09-01'
-          description: |2-
-              * **Supervisors:** Prof. Andrea Kühn, Dr. Yangfan Peng
-              * **Collaborator:** Prof. Andrew Sharott, University of Oxford
-              * **Research Focus:** Population dynamics underlying goal-directed movement.
-
-        - title: Master of Research
+        - years: 2018 – 2022
+          place: Jinan, China
+          lon: 117.0
+          lat: 36.7
+          company: Shandong University
+          role: BSc, Electrical and Information Engineering
+          people: Dr. Qiang Wu
+          focus: Graph convolutional networks with self-attention for graph feature analysis. Outstanding bachelor thesis (top 1%).
+        - years: 2021
+          place: Bethlehem, PA, USA
+          lon: -75.4
+          lat: 40.6
+          bow: 175
+          company: Lehigh University
+          role: Undergraduate research assistant
+          people: Dr. Yu Zhang
+          focus: Brain–computer interface algorithms under different distraction paradigms.
+        - years: 2022 – 2023
+          place: Shenzhen, China
+          lon: 114.0
+          lat: 22.6
+          bow: -110
+          company: SUSTech
+          role: Research assistant
+          people: Dr. Quanying Liu
+          focus: Effective connectivity from fMRI, and brain development in preterm and term infants.
+        - years: 2022 – 2023
+          place: Shenzhen, China
+          lon: 114.0
+          lat: 22.6
+          company: Chinese Academy of Sciences, SIAT
+          role: Undergraduate research assistant
+          people: Dr. Pengfei Wei
+          focus: Relationship between neural activity and episodic behaviour under the influence of sepsis.
+        - years: 2023 – 2024
+          place: London, UK
+          lon: -0.2
+          lat: 51.5
+          bow: 60
           company: Imperial College London
-          company_url: 'https://www.imperial.ac.uk/neurotechnology/'
-          company_logo: imperial
-          location: London, United Kingdom
-          date_start: '2023-09-30'
-          date_end: '2024-09-30'
-          description: |2-
-              * **Major:** Neurotechnology
-              * **Academic Supervisor:** Dr. Simon Schultz
-              * **Relevant Projects:** Graph-theoretic analysis of memory encoding and recall with application to dementia.
-              * **Grade:** Distinction
-    
-        - title: Research Assistant
-          company: Southern University of Science and Technology
-          company_url: 'https://www.sustech.edu.cn'
-          company_logo: sustech
-          location: Shenzhen, China
-          date_start: '2022-02-09'
-          date_end: '2023-09-15'
-          description: |2-
-              * **Supervisor:** Dr. Quanying Liu
-              * **Research Focus:** Finding effective connectivity in the non-linear information flow of asynchronous fMRI data, Analyzing brain heterogenous development to detect functional emergence in preterms and terms
-
-        - title: Undergraduate Research Assistant
-          company: Chinese Academy of Sciences - Shenzhen Institute of Advanced Technology
-          company_url: 'http://english.siat.cas.cn/'
-          company_logo: SIAT
-          location: Shenzhen, China
-          date_start: '2022-08-30'
-          date_end: '2023-01-20'
-          description: |2-
-              * **Supervisor:** Dr. Pengfei Wei
-              * **Research Focus:** Inferring the relationship between neural activity and episodic behavior under the influence of sepsis.
-        - title: Undergraduate Research Assistant
-          company: Lehigh university
-          company_url: 'http://yuzhangresearch.weebly.com/'
-          company_logo: Lehigh
-          location: Bethlehem, PA, United States
-          date_start: '2021-03-10'
-          date_end: '2021-08-10'
-          description: |2-
-              * **Supervisor:** Dr. Yu Zhang
-              * **Research Focus:** Implementation of brain-computer interface algorithm with different distraction paradigms
-        - title: Undergraduate
-          company: Shandong university
-          company_url: 'https://brain.sdu.edu.cn/en/About/Introduction.htm'
-          company_logo: sdu
-          location: Jinan, Shandong, China
-          date_start: '2018-09-10'
-          date_end: '2022-06-10'
-          description: |2-
-              * **Major:** Electrical and Information Engineering, Innovation Key Class
-              * **Academic Supervisor:** Dr. Qiang Wu
-              * **GPA:** 87/100
-              * Designed a graph convolutional neural network with the self-attention mechanism for graph feature analysis
-              * Outstanding bachelor thesis (top 1%)
-    design:
-      columns: '1'
+          role: MRes Neurotechnology, Distinction
+          people: Dr. Simon Schultz
+          focus: Graph-theoretic analysis of memory encoding and recall, with application to dementia.
+        - years: 2024 – present
+          place: Berlin, Germany
+          lon: 13.4
+          lat: 52.5
+          bow: 26
+          company: Charité – Universitätsmedizin Berlin
+          role: PhD student
+          people: Prof. Andrea Kühn, Dr. Yangfan Peng
+          focus: Population dynamics underlying goal-directed movement, in collaboration with Prof. Andrew Sharott, University of Oxford.
 
   - block: markdown
     id: gallery
@@ -162,22 +132,6 @@ sections:
       subtitle: ''
       text: |-
         {{< gallery album="my_album" >}}
-    design:
-      columns: '1'
-
-  - block: contact
-    id: contact
-    content:
-      title: Contact
-      subtitle:
-      text: |-
-      # Contact (add or remove contact options as necessary)
-      appointment_url: 'https://calendly.com/shengyuan'
-      # coordinates:
-        # latitude: '51.4988'
-        # longitude: '-0.176894'
-      # Automatically link email and phone or display as text?
-      autolink: false
     design:
       columns: '1'
 

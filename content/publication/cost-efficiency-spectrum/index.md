@@ -23,6 +23,7 @@ tags:
 featured: false
 
 venue: "PNAS"
+venue_short: "PNAS"
 # Card in the homepage Projects section (layouts/partials/blocks/projects.html)
 figure:
   file: figure.png
