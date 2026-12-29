@@ -27,7 +27,6 @@ tags:
 featured: false
 
 venue: "Nature Methods"
-venue_short: "Nature Methods"
 # Card in the homepage Projects section (layouts/partials/blocks/projects.html)
 figure:
   file: figure.png

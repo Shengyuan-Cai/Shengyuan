@@ -125,13 +125,14 @@ sections:
           people: Prof. Andrea Kühn, Dr. Yangfan Peng
           focus: Population dynamics underlying goal-directed movement, in collaboration with Prof. Andrew Sharott, University of Oxford.
 
-  - block: markdown
+  - block: rolling_gallery
     id: gallery
     content:
       title: Gallery
-      subtitle: ''
-      text: |-
-        {{< gallery album="my_album" >}}
+      # Shows every photo in assets/media/albums/my_album. To add a photo, put it in that folder.
+      album: my_album
+      # Optional: a short caption per file, e.g. `graduation1.jpg: Qingdao, China · 2022`
+      captions: {}
     design:
       columns: '1'
 

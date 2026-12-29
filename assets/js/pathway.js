@@ -15,6 +15,7 @@
   const items = [...root.querySelectorAll('.pathway-item')];
   const details = [...root.querySelectorAll('.pathway-details p')];
   const lines = root.querySelector('.pathway-lines');
+  const row = root.querySelector('.pathway-row');
   const traveller = root.querySelector('.pathway-traveller');
   const at = stops.map((s) => ({x: +s.dataset.x, y: +s.dataset.y, bow: +s.dataset.bow}));
 
@@ -59,6 +60,11 @@
     current = stop;
     [stops, items, details].forEach((list) => list.forEach((e, i) => e.classList.toggle('active', i === stop)));
     stops.forEach((e, i) => e.classList.toggle('visited', i < stop));
+    // On phones the stops are a row that is swiped: keep the current one in view
+    if (row.scrollWidth > row.clientWidth && chosen < 0) {
+      const item = items[stop].parentElement;
+      row.scrollTo({left: item.offsetLeft - row.offsetLeft - (row.clientWidth - item.offsetWidth) / 2, behavior: 'smooth'});
+    }
   }
 
   function loop(now) {
@@ -98,7 +104,8 @@
     e.addEventListener('focus', choose);
     e.addEventListener('click', choose);
   });
-  root.addEventListener('pointerleave', release);
+  root.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release());
+  row.addEventListener('touchmove', () => chosen < 0 && ((chosen = current), start()), {passive: true}); // swiping pauses
   root.addEventListener('focusout', release);
 
   new IntersectionObserver(([entry]) => {

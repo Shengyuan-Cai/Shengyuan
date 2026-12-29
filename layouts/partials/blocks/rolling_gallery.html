@@ -1,0 +1,26 @@
+{{/* A strip of photos that rolls sideways. It shows every picture in assets/media/albums/<album>, sorted by file name.
+     Optional captions are set in content/_index.md: `captions: {photo.jpg: Venice · 2023}`.
+     Only resized copies are published, so locations stored in the original files stay private. */}}
+{{ $content := .wcBlock.content }}
+{{ $captions := $content.captions | default dict }}
+<div class="col-12">
+  <div class="rolling" tabindex="0" role="region" aria-label="Photos">
+    <ul class="rolling-set">
+      {{ range resources.Match (printf "media/albums/%s/*" $content.album) }}
+      {{ if eq .ResourceType "image" }}
+      {{ $small := .Resize "x480 webp q78" }}
+      {{ $large := .Fit "1800x1800 webp q82" }}
+      {{ $caption := index $captions (path.Base .Name) }}
+      <li>
+        <a data-fancybox="photos" data-type="image" href="{{ $large.RelPermalink }}"{{ with $caption }} data-caption="{{ . }}"{{ end }}>
+          <img src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $caption | default "Photo" }}" draggable="false">
+          {{ with $caption }}<span>{{ . }}</span>{{ end }}
+        </a>
+      </li>
+      {{ end }}
+      {{ end }}
+    </ul>
+  </div>
+</div>
+{{ $js := resources.Get "js/rolling-gallery.js" | minify | fingerprint "md5" }}
+<script src="{{ $js.RelPermalink }}" defer></script>

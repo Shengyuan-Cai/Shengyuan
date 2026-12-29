@@ -4,7 +4,7 @@
 {{ $papers := slice }}
 {{ range $cloud.papers }}
   {{ $page := site.GetPage (printf "/publication/%s" .) }}
-  {{ $papers = $papers | append (dict "title" $page.Title "venue" $page.Params.venue_short "url" (printf "https://doi.org/%s" $page.Params.doi)) }}
+  {{ $papers = $papers | append (dict "title" $page.Title "url" (printf "https://doi.org/%s" $page.Params.doi)) }}
 {{ end }}
 <div class="col-12">
   <div class="brain-topics">
@@ -12,8 +12,5 @@
       {{ range $cloud.outline }}<path class="brain-line" d="{{ . }}"/>{{ end }}
       {{ range $cloud.words }}{{ $paper := index $papers (int .p) }}<a class="brain-word paper-{{ .p }}" href="{{ $paper.url }}" target="_blank" rel="noopener"><title>{{ $paper.title }}</title><text x="{{ .x }}" y="{{ .y }}" font-size="{{ .s }}" textLength="{{ .w }}" lengthAdjust="spacingAndGlyphs">{{ .t }}</text></a>{{ end }}
     </svg>
-    <p class="brain-papers">
-      {{ range $i, $paper := $papers }}<a class="brain-word paper-{{ $i }}" href="{{ .url }}" target="_blank" rel="noopener" title="{{ .title }}">{{ .venue }}</a>{{ end }}
-    </p>
   </div>
 </div>
