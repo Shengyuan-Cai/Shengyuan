@@ -3,20 +3,26 @@
 // Page background colours: data/themes/neural.toml
 
 body {
-  --net-node: #d3d7dc;
+  --net-node: #c0c8d1;
   --net-link: 70, 82, 96; // r, g, b
-  --net-link-opacity: 0.3;
-  --net-pulse: 21, 101, 192;
+  --net-link-opacity: 0.13;
+  --net-triangle: 40, 110, 180;
+  --net-tetrahedron: 110, 90, 180;
+  --net-fill-opacity: 0.07;
+  --net-active: 21, 101, 192;
   --net-panel: rgba(255, 255, 255, 0.82);
   --net-bar: rgba(246, 247, 248, 0.85);
   --net-border: rgba(52, 73, 94, 0.16);
 }
 
 body.dark {
-  --net-node: #55575d;
+  --net-node: #60656e;
   --net-link: 255, 255, 255;
-  --net-link-opacity: 0.32;
-  --net-pulse: 120, 195, 250;
+  --net-link-opacity: 0.12;
+  --net-triangle: 110, 180, 240;
+  --net-tetrahedron: 175, 155, 240;
+  --net-fill-opacity: 0.07;
+  --net-active: 120, 195, 250;
   --net-panel: rgba(38, 39, 43, 0.82);
   --net-bar: rgba(43, 44, 48, 0.85);
   --net-border: rgba(255, 255, 255, 0.14);
@@ -49,4 +55,11 @@ body.dark {
 .dark .experience .card {
   background: var(--net-panel);
   border: 1px solid var(--net-border);
+}
+
+// `font_size: M` in params.yaml gives 18px on desktop but under 14px on phones
+@media screen and (max-width: 57.99em) {
+  html {
+    font-size: 15px;
+  }
 }

@@ -9,7 +9,7 @@ appearance:
   theme_day: neural
   theme_night: neural
   font: minimal
-  font_size: L
+  font_size: M
 
 # SEO
 

@@ -1,10 +1,13 @@
 /**
- * Interactive network background.
+ * Interactive higher-order network (simplicial complex) behind every page.
  *
- * Nodes of different sizes drift slowly upwards and link up when they are close.
- * - Click or tap: pushes nearby nodes away, adds a node, and sends a pulse
- *   through the network from that point.
- * - Mouse move: nearby nodes gently make way.
+ * Nodes sit on a jittered triangular lattice, so the network fills the screen
+ * evenly. Besides links between pairs, it draws groups: shaded triangles (three
+ * nodes) and tetrahedra (four nodes, all linked). Unshaded triangles are holes.
+ * Nodes that belong to more groups are larger.
+ * - Hover: the nearest node lights up together with its groups.
+ * - Drag a node: the network stretches with it and settles back.
+ * - Click or tap: a faint activation spreads from group to group.
  * Colours come from the --net-* variables in custom.scss (light and dark).
  */
 (function () {
@@ -12,19 +15,15 @@
   const ctx = canvas && canvas.getContext('2d');
   if (!ctx) return;
 
-  const AREA_PER_NODE = 11500; // px² of screen per node
-  const MAX_NODES = 200;
-  const MAX_ADDED = 15; // nodes added by clicking; the oldest goes first
-  const MAX_RADIUS = 14;
-  const LINK_DISTANCE = 150;
-  const DRIFT = 0.012; // px per ms
-  const HOVER_RADIUS = 100;
-  const CLICK_RADIUS = 240;
-  const CLICK_PUSH = 0.55; // px per ms at the click point
-  const PULSE_SPEED = 0.32; // px per ms
-  const PULSE_HOPS = 4;
-  const MAX_PULSES = 150;
-  const IDLE_PULSE_EVERY = 1800; // ms
+  const MIN_SPACING = 104; // px between nodes
+  const MAX_NODES = 320; // on very large screens the spacing grows instead
+  const JITTER = 0.3; // share of the spacing
+  const SWAY = 5; // px
+  const HOVER_RADIUS = 60;
+  const GRAB_RADIUS = 18;
+  const SPREAD_HOPS = 3;
+  const HOP_DELAY = 190; // ms
+  const CLICK_STRENGTH = 0.55;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = {x: 0, y: 0, active: false};
@@ -32,11 +31,12 @@
   let width = 0;
   let height = 0;
   let nodes = [];
-  let pulses = [];
-  let ripples = [];
+  let links = [];
+  let groups = []; // {nodes: [3 or 4 indices], faces, shade}
+  let waves = []; // scheduled activations: {node, delay, strength}
+  let dragged = null;
   let frame = 0;
   let last = 0;
-  let sinceIdlePulse = 0;
 
   function readColors() {
     const css = getComputedStyle(document.body);
@@ -45,155 +45,247 @@
       node: get('--net-node'),
       link: get('--net-link'),
       linkOpacity: parseFloat(get('--net-link-opacity')),
-      pulse: get('--net-pulse'),
+      triangle: get('--net-triangle'),
+      tetrahedron: get('--net-tetrahedron'),
+      fillOpacity: parseFloat(get('--net-fill-opacity')),
+      active: get('--net-active'),
     };
   }
 
-  function createNode(x, y, added) {
-    return {
-      x,
-      y,
-      radius: added ? 5 + Math.random() * 5 : 1 + Math.random() * (MAX_RADIUS - 1),
-      driftX: (Math.random() - 0.5) * DRIFT,
-      driftY: -DRIFT * (0.5 + Math.random()),
-      pushX: 0,
-      pushY: 0,
-      glow: 0,
-      added: Boolean(added),
+  // Repeatable random number in [0, 1) for a lattice cell, so the network keeps
+  // its shape between pages and when the window is resized.
+  function random(i, j, k) {
+    const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  // Smooth field that decides where groups cluster and where holes open up.
+  function field(x, y) {
+    return Math.sin(x * 0.0062 + 1.3) * Math.cos(y * 0.0071 - 0.6) + 0.6 * Math.sin((x + y) * 0.0043 + 2.1);
+  }
+
+  // Delaunay triangulation (Bowyer-Watson).
+  function triangulate(points) {
+    const n = points.length;
+    const far = 20 * Math.max(width, height, 1000);
+    const all = points.concat([{x: -far, y: -far}, {x: far, y: -far}, {x: 0, y: far}]);
+    const make = (a, b, c) => {
+      const [p, q, r] = [all[a], all[b], all[c]];
+      const d = 2 * (p.x * (q.y - r.y) + q.x * (r.y - p.y) + r.x * (p.y - q.y));
+      const [p2, q2, r2] = [p, q, r].map((v) => v.x * v.x + v.y * v.y);
+      const x = (p2 * (q.y - r.y) + q2 * (r.y - p.y) + r2 * (p.y - q.y)) / d;
+      const y = (p2 * (r.x - q.x) + q2 * (p.x - r.x) + r2 * (q.x - p.x)) / d;
+      return {v: [a, b, c], x, y, r2: (p.x - x) ** 2 + (p.y - y) ** 2};
     };
-  }
-
-  function push(node, x, y, radius, strength) {
-    const dx = node.x - x;
-    const dy = node.y - y;
-    const d = Math.hypot(dx, dy);
-    if (d >= radius || d === 0) return;
-    const force = strength * (1 - d / radius);
-    node.pushX += (dx / d) * force;
-    node.pushY += (dy / d) * force;
-  }
-
-  // Light up a node and pass the pulse on to linked nodes it has not visited yet.
-  function activate(node, hops, visited, spread) {
-    node.glow = 1;
-    if (hops === 0) return;
-    nodes.forEach((other) => {
-      if (visited.has(other) || pulses.length >= MAX_PULSES) return;
-      if (Math.hypot(other.x - node.x, other.y - node.y) > LINK_DISTANCE) return;
-      if (Math.random() > spread) return;
-      visited.add(other);
-      pulses.push({from: node, to: other, t: 0, hops: hops - 1, visited, spread});
-    });
-  }
-
-  function click(x, y) {
-    const added = nodes.filter((n) => n.added);
-    if (added.length >= MAX_ADDED) nodes.splice(nodes.indexOf(added[0]), 1);
-    const node = createNode(x, y, true);
-    nodes.push(node);
-    if (reducedMotion.matches) {
-      draw();
-      return;
+    let triangles = [make(n, n + 1, n + 2)];
+    for (let i = 0; i < n; i++) {
+      const edges = new Map();
+      triangles = triangles.filter((t) => {
+        if ((all[i].x - t.x) ** 2 + (all[i].y - t.y) ** 2 >= t.r2) return true;
+        for (let e = 0; e < 3; e++) {
+          const pair = [t.v[e], t.v[(e + 1) % 3]].sort((a, b) => a - b);
+          const key = pair.join();
+          if (edges.has(key)) edges.delete(key);
+          else edges.set(key, pair);
+        }
+        return false;
+      });
+      edges.forEach(([a, b]) => triangles.push(make(a, b, i)));
     }
-    nodes.forEach((n) => push(n, x, y, CLICK_RADIUS, CLICK_PUSH));
-    ripples.push({x, y, age: 0});
-    activate(node, PULSE_HOPS, new Set([node]), 0.8);
+    return triangles.map((t) => t.v).filter((v) => v.every((i) => i < n));
   }
 
-  function update(dt) {
-    const damping = Math.exp(-dt / 380);
-    const margin = MAX_RADIUS;
+  function build() {
+    const spacing = Math.max(MIN_SPACING, Math.sqrt((width * height) / (MAX_NODES * 0.866)));
+    const rowHeight = spacing * 0.866;
+    nodes = [];
+    for (let j = -1; j * rowHeight < height + 2 * rowHeight; j++) {
+      for (let i = -1; i * spacing < width + 2 * spacing; i++) {
+        const shift = j % 2 ? 0.5 : 0;
+        nodes.push({
+          homeX: (i + shift + (random(i, j, 1) - 0.5) * 2 * JITTER) * spacing,
+          homeY: (j + (random(i, j, 2) - 0.5) * 2 * JITTER) * rowHeight,
+          phase: random(i, j, 3) * Math.PI * 2,
+          pace: 0.00025 + random(i, j, 4) * 0.0002,
+          offsetX: 0,
+          offsetY: 0,
+          speedX: 0,
+          speedY: 0,
+          glow: 0,
+          target: 0,
+          neighbours: [],
+          radius: 0,
+        });
+      }
+    }
     nodes.forEach((n) => {
-      if (pointer.active) push(n, pointer.x, pointer.y, HOVER_RADIUS, 0.0006 * dt);
-      n.x += (n.driftX + n.pushX) * dt;
-      n.y += (n.driftY + n.pushY) * dt;
-      n.pushX *= damping;
-      n.pushY *= damping;
-      n.glow *= Math.exp(-dt / 500);
-      if (n.x < -margin) n.x = width + margin;
-      else if (n.x > width + margin) n.x = -margin;
-      if (n.y < -margin) n.y = height + margin;
-      else if (n.y > height + margin) n.y = -margin;
+      n.x = n.homeX;
+      n.y = n.homeY;
     });
 
-    const arrived = [];
-    pulses = pulses.filter((p) => {
-      const length = Math.hypot(p.to.x - p.from.x, p.to.y - p.from.y);
-      if (length > LINK_DISTANCE * 1.5) return false; // the link broke
-      p.t += (PULSE_SPEED * dt) / Math.max(length, 1);
-      if (p.t < 1) return true;
-      arrived.push(p);
-      return false;
+    const triangles = triangulate(nodes.map((n) => ({x: n.homeX, y: n.homeY})));
+    const byEdge = new Map();
+    triangles.forEach((v, t) => {
+      for (let e = 0; e < 3; e++) {
+        const pair = [v[e], v[(e + 1) % 3]].sort((a, b) => a - b);
+        const key = pair.join();
+        if (!byEdge.has(key)) byEdge.set(key, {pair, triangles: []});
+        byEdge.get(key).triangles.push(t);
+      }
     });
-    arrived.forEach((p) => activate(p.to, p.hops, p.visited, p.spread));
+    links = [...byEdge.values()].map((e) => e.pair);
 
-    ripples.forEach((r) => (r.age += dt / 700));
-    ripples = ripples.filter((r) => r.age < 1);
+    // Join some neighbouring triangles into tetrahedra by linking the two far corners.
+    groups = [];
+    const used = new Set();
+    byEdge.forEach(({pair: [a, b], triangles: sides}) => {
+      if (sides.length < 2 || sides.some((t) => used.has(t))) return;
+      const midX = (nodes[a].homeX + nodes[b].homeX) / 2;
+      const midY = (nodes[a].homeY + nodes[b].homeY) / 2;
+      if (random(a, b, 5) > 0.11 || field(midX, midY) < -0.1) return;
+      const [c, d] = sides.map((t) => triangles[t].find((i) => i !== a && i !== b));
+      if (Math.hypot(nodes[c].homeX - nodes[d].homeX, nodes[c].homeY - nodes[d].homeY) > spacing * 2.1) return;
+      sides.forEach((t) => used.add(t));
+      links.push([c, d]);
+      groups.push({nodes: [a, b, c, d], faces: [[a, c, d], [b, c, d], [a, b, c], [a, b, d]], shade: 0.55});
+    });
+    triangles.forEach((v, t) => {
+      if (used.has(t)) return;
+      const x = (nodes[v[0]].homeX + nodes[v[1]].homeX + nodes[v[2]].homeX) / 3;
+      const y = (nodes[v[0]].homeY + nodes[v[1]].homeY + nodes[v[2]].homeY) / 3;
+      const level = field(x, y) + (random(v[0], v[1], v[2]) - 0.5) * 0.9;
+      if (level > -0.15) groups.push({nodes: v, faces: [v], shade: 0.45 + 0.55 * Math.min(1, level + 0.15)});
+    });
 
-    sinceIdlePulse += dt;
-    if (sinceIdlePulse > IDLE_PULSE_EVERY && nodes.length) {
-      sinceIdlePulse = 0;
-      const start = nodes[Math.floor(Math.random() * nodes.length)];
-      activate(start, 3, new Set([start]), 0.3);
+    links.forEach(([a, b]) => {
+      nodes[a].neighbours.push(nodes[b]);
+      nodes[b].neighbours.push(nodes[a]);
+    });
+    groups.forEach((g) => g.nodes.forEach((i) => (nodes[i].radius += 1)));
+    nodes.forEach((n) => (n.radius = 2 + 0.75 * n.radius));
+    waves = [];
+    dragged = null;
+  }
+
+  function nearest(x, y, radius) {
+    let best = null;
+    let distance = radius;
+    nodes.forEach((n) => {
+      const d = Math.hypot(n.x - x, n.y - y);
+      if (d < distance) {
+        distance = d;
+        best = n;
+      }
+    });
+    return best;
+  }
+
+  function activate(start) {
+    const seen = new Set([start]);
+    let ring = [start];
+    waves = [];
+    for (let hop = 0; hop <= SPREAD_HOPS; hop++) {
+      ring.forEach((node) => waves.push({node, delay: hop * HOP_DELAY, strength: CLICK_STRENGTH * 0.6 ** hop}));
+      const next = [];
+      ring.forEach((node) =>
+        node.neighbours.forEach((other) => {
+          if (seen.has(other)) return;
+          seen.add(other);
+          next.push(other);
+        }),
+      );
+      ring = next;
     }
   }
 
-  function circle(x, y, radius) {
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
+  function update(now, dt) {
+    const hovered = dragged || (pointer.active ? nearest(pointer.x, pointer.y, HOVER_RADIUS) : null);
+    nodes.forEach((n) => (n.target = 0));
+    if (hovered) {
+      hovered.neighbours.forEach((n) => (n.target = 0.3));
+      hovered.target = 0.85;
+    }
+    waves = waves.filter((w) => {
+      w.delay -= dt;
+      if (w.delay > 0) return true;
+      w.node.target = Math.max(w.node.target, w.strength);
+      return w.delay > -160; // hold briefly, then fade
+    });
+
+    const step = dt / 1000;
+    nodes.forEach((n) => {
+      n.glow += (n.target - n.glow) * (1 - Math.exp(-dt / (n.target > n.glow ? 140 : 520)));
+      if (n === dragged) return;
+      let pullX = 0;
+      let pullY = 0;
+      n.neighbours.forEach((other) => {
+        pullX += other.offsetX - n.offsetX;
+        pullY += other.offsetY - n.offsetY;
+      });
+      const share = 60 / Math.max(n.neighbours.length, 1);
+      n.speedX += (share * pullX - 22 * n.offsetX - 11 * n.speedX) * step;
+      n.speedY += (share * pullY - 22 * n.offsetY - 11 * n.speedY) * step;
+    });
+    nodes.forEach((n) => {
+      const swayX = SWAY * Math.sin(now * n.pace + n.phase);
+      const swayY = SWAY * Math.cos(now * n.pace * 0.83 + n.phase * 1.7);
+      if (n === dragged) {
+        n.offsetX = pointer.x - n.homeX - swayX;
+        n.offsetY = pointer.y - n.homeY - swayY;
+        n.speedX = 0;
+        n.speedY = 0;
+      } else {
+        n.offsetX += n.speedX * step;
+        n.offsetY += n.speedY * step;
+      }
+      n.x = n.homeX + swayX + n.offsetX;
+      n.y = n.homeY + swayY + n.offsetY;
+    });
   }
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
 
-    ctx.lineWidth = 1;
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i];
-        const b = nodes[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d >= LINK_DISTANCE) continue;
-        ctx.strokeStyle = `rgba(${colors.link}, ${colors.linkOpacity * (1 - d / LINK_DISTANCE)})`;
+    groups.forEach((g) => {
+      // A group lights up only when all of its nodes are active.
+      const glow = Math.min(...g.nodes.map((i) => nodes[i].glow));
+      const color = g.nodes.length === 4 ? colors.tetrahedron : colors.triangle;
+      ctx.fillStyle = `rgba(${color}, ${colors.fillOpacity * (g.shade + 4 * glow)})`;
+      g.faces.forEach((face) => {
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-    }
+        face.forEach((i) => ctx.lineTo(nodes[i].x, nodes[i].y));
+        ctx.fill();
+      });
+    });
 
-    ctx.lineWidth = 1.5;
-    pulses.forEach((p) => {
-      const x = p.from.x + (p.to.x - p.from.x) * p.t;
-      const y = p.from.y + (p.to.y - p.from.y) * p.t;
-      ctx.strokeStyle = `rgba(${colors.pulse}, 0.5)`;
+    ctx.lineWidth = 1;
+    links.forEach(([i, j]) => {
+      const a = nodes[i];
+      const b = nodes[j];
+      const glow = Math.min(a.glow, b.glow);
       ctx.beginPath();
-      ctx.moveTo(p.from.x, p.from.y);
-      ctx.lineTo(x, y);
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = `rgba(${colors.link}, ${colors.linkOpacity})`;
       ctx.stroke();
-      ctx.fillStyle = `rgba(${colors.pulse}, 0.9)`;
-      circle(x, y, 2.2);
-      ctx.fill();
+      if (glow < 0.02) return;
+      ctx.strokeStyle = `rgba(${colors.active}, ${Math.min(1, 1.6 * glow)})`;
+      ctx.stroke();
     });
 
     nodes.forEach((n) => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius + 1.5 * n.glow, 0, Math.PI * 2);
       ctx.fillStyle = colors.node;
-      circle(n.x, n.y, n.radius);
       ctx.fill();
-      if (n.glow < 0.03) return;
-      ctx.fillStyle = `rgba(${colors.pulse}, ${0.6 * n.glow})`;
-      circle(n.x, n.y, n.radius + 1.5 * n.glow);
+      if (n.glow < 0.02) return;
+      ctx.fillStyle = `rgba(${colors.active}, ${n.glow})`;
       ctx.fill();
-    });
-
-    ripples.forEach((r) => {
-      ctx.strokeStyle = `rgba(${colors.pulse}, ${0.45 * (1 - r.age)})`;
-      circle(r.x, r.y, CLICK_RADIUS * 0.6 * Math.sqrt(r.age));
-      ctx.stroke();
     });
   }
 
   function loop(now) {
-    update(Math.max(0, Math.min(now - last, 50)));
+    update(now, Math.max(0, Math.min(now - last, 40)));
     last = now;
     draw();
     frame = requestAnimationFrame(loop);
@@ -202,8 +294,8 @@
   function start() {
     cancelAnimationFrame(frame);
     if (reducedMotion.matches) {
-      pulses = [];
-      ripples = [];
+      waves = [];
+      dragged = null;
       nodes.forEach((n) => (n.glow = 0));
       draw();
     } else if (!document.hidden) {
@@ -216,17 +308,9 @@
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h || (w === width && h === height)) return;
-    // Stretch the existing network, then add or drop nodes to keep the density.
-    nodes.forEach((n) => {
-      n.x *= w / width;
-      n.y *= h / height;
-    });
     width = w;
     height = h;
-    const count = Math.min(MAX_NODES, Math.round((w * h) / AREA_PER_NODE));
-    while (nodes.length < count) nodes.push(createNode(Math.random() * w, Math.random() * h));
-    nodes.length = count;
-
+    build();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
@@ -234,18 +318,36 @@
     draw();
   }
 
-  // A press only counts as a click if the pointer stayed put (not a scroll or a
-  // text selection) and did not land on a link, button or other control.
+  const CONTROLS = 'a, button, input, textarea, select, label, .modal, .fancybox-container';
+  const CONTENT = 'p, h1, h2, h3, h4, h5, h6, li, img, .card, .navbar, .article-container';
+  const within = (e, selector) => Boolean(e.target.closest && e.target.closest(selector));
+
+  // A press counts as a click if the pointer stayed put (not a scroll or a text
+  // selection) and did not land on a link, button or other control.
   let pressed = null;
   window.addEventListener('pointerdown', (e) => {
-    const control = e.target.closest && e.target.closest('a, button, input, textarea, select, label, .modal, .fancybox-container');
-    pressed = e.isPrimary && e.button === 0 && !control ? {x: e.clientX, y: e.clientY} : null;
+    pressed = null;
+    if (reducedMotion.matches || !e.isPrimary || e.button !== 0 || within(e, CONTROLS)) return;
+    pressed = {x: e.clientX, y: e.clientY};
+    if (e.pointerType !== 'mouse' || within(e, CONTENT)) return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    dragged = nearest(e.clientX, e.clientY, GRAB_RADIUS);
   });
+  // Do not select text while a node is being dragged.
+  window.addEventListener('selectstart', (e) => dragged && e.preventDefault());
   window.addEventListener('pointerup', (e) => {
-    if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) click(e.clientX, e.clientY);
+    dragged = null;
+    if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) {
+      const node = nearest(e.clientX, e.clientY, Infinity);
+      if (node) activate(node);
+    }
     pressed = null;
   });
-  window.addEventListener('pointercancel', () => (pressed = null));
+  window.addEventListener('pointercancel', () => {
+    pressed = null;
+    dragged = null;
+  });
 
   window.addEventListener(
     'pointermove',
@@ -254,6 +356,8 @@
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.active = true;
+      const grabbable = !reducedMotion.matches && !within(e, `${CONTROLS}, ${CONTENT}`) && nearest(e.clientX, e.clientY, GRAB_RADIUS);
+      document.documentElement.style.cursor = dragged ? 'grabbing' : grabbable ? 'grab' : '';
     },
     {passive: true},
   );
