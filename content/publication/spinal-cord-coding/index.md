@@ -28,4 +28,13 @@ tags:
 - Neuroscience
 - Neurobehaviour
 featured: false
+
+venue: "The Journal of Headache and Pain"
+# Card in the homepage Projects section (layouts/partials/blocks/projects.html)
+figure:
+  file: figure.png
+  focus_x: 50.3
+  focus_y: 37.0
+  zoom: 6.2
+  credit: "Fig. 2, CC BY-NC-ND 4.0"
 ---

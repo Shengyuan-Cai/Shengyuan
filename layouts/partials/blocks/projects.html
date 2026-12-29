@@ -1,0 +1,24 @@
+{{/* One card per paper, each with a figure from that paper.
+     The figure and its framing are set under `figure` in the paper's index.md:
+     focus_x and focus_y (the point the zoom is centred on, in % of the frame) and zoom. Pointing at a card shows the whole figure. */}}
+{{ $author := (site.GetPage "/authors/admin").Title }}
+<div class="col-12">
+  <ol class="projects">
+    {{ range (where (where site.RegularPages "Section" "publication") "Params.figure" "ne" nil).ByDate.Reverse }}
+    {{ $image := .Resources.GetMatch .Params.figure.file }}
+    {{ $small := $image.Resize (printf "%dx webp q75" (math.Min $image.Width 2000 | int)) }}
+    {{ $paper := .Params.url_pdf }}{{ with .Params.doi }}{{ $paper = printf "https://doi.org/%s" . }}{{ end }}
+    <li class="project">
+      <a class="project-figure" href="{{ $paper }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"
+         style="--x:{{ .Params.figure.focus_x }}%; --y:{{ .Params.figure.focus_y }}%; --zoom:{{ .Params.figure.zoom }}">
+        <img src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="" loading="lazy">
+      </a>
+      <h2><a href="{{ $paper }}" target="_blank" rel="noopener">{{ .Title }}</a></h2>
+      <p class="project-authors">{{ range $i, $name := .Params.authors }}{{ if $i }}, {{ end }}{{ if eq $name $author }}<b>{{ $name }}</b>{{ else }}{{ $name }}{{ end }}{{ end }}</p>
+      <p class="project-venue">{{ .Params.venue }} {{ .Date.Format "2006" }}</p>
+      <p class="project-links"><a href="{{ $paper }}" target="_blank" rel="noopener">paper</a><a href="{{ .RelPermalink }}">summary</a></p>
+      <p class="project-credit">{{ .Params.figure.credit | markdownify }}</p>
+    </li>
+    {{ end }}
+  </ol>
+</div>

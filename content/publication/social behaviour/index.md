@@ -23,7 +23,7 @@ authors:
 - Pengfei Wei
 
 date: "2024-01-08T00:00:00Z"
-doi: ""
+doi: "10.1038/s42256-023-00776-5"
 
 # Schedule page publish date (NOT publication's date).
 publishDate: "2024-01-08T00:00:00Z"
@@ -75,5 +75,14 @@ projects: []
 #   E.g. `slides: "example"` references `content/slides/example/index.md`.
 #   Otherwise, set `slides: ""`.
 slides: example
+
+venue: "Nature Machine Intelligence"
+# Card in the homepage Projects section (layouts/partials/blocks/projects.html)
+figure:
+  file: featured.png
+  focus_x: 71.0
+  focus_y: 84.6
+  zoom: 3.8
+  credit: "Fig. 1, CC BY 4.0"
 ---
 

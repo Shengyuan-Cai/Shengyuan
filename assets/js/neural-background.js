@@ -25,7 +25,7 @@
   const SPREAD_HOPS = 3;
   const HOP_DELAY = 190; // ms
   const CLICK_STRENGTH = 0.55;
-  const TEXT = 'h1, h2, h3, h4, p, li, .pub-list-item, .view-citation, .article-metadata, #profile .portrait-title';
+  const TEXT = 'h1, h2, h3, h4, p, li, .pub-list-item, .view-citation, .article-metadata, .brain-cloud';
   const TEXT_MARGIN = 28; // px around text that is faded too
   const TEXT_FADE = 0.3; // share of the normal contrast that is left behind text
   const TEXT_CHECK_EVERY = 150; // ms
@@ -42,6 +42,7 @@
   let dragged = null;
   let frame = 0;
   let last = 0;
+  let strength = 1; // opacity of the whole network
   let sinceTextCheck = Infinity;
 
   function readColors() {
@@ -197,7 +198,15 @@
     draw();
   }
 
+  // The opening section has its own animation, so the network fades in below it.
+  function fadeIn() {
+    const opening = document.querySelector('.opening');
+    strength = opening ? Math.min(1, Math.max(0, 1 - (opening.getBoundingClientRect().bottom - 70) / (height * 0.6))) : 1;
+    canvas.style.opacity = strength;
+  }
+
   function nearest(x, y, radius) {
+    if (strength < 0.3) return null;
     let best = null;
     let distance = radius;
     nodes.forEach((n) => {
@@ -326,9 +335,11 @@
   }
 
   function loop(now) {
-    update(now, Math.max(0, Math.min(now - last, 40)));
+    if (strength > 0) {
+      update(now, Math.max(0, Math.min(now - last, 40)));
+      draw();
+    }
     last = now;
-    draw();
     frame = requestAnimationFrame(loop);
   }
 
@@ -351,6 +362,7 @@
     if (!w || !h || (w === width && h === height)) return;
     width = w;
     height = h;
+    fadeIn();
     build();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * ratio);
@@ -411,7 +423,14 @@
   }).observe(document.body, {attributes: true, attributeFilter: ['class']});
 
   window.addEventListener('resize', resize);
-  window.addEventListener('scroll', () => reducedMotion.matches && drawStill(), {passive: true});
+  window.addEventListener(
+    'scroll',
+    () => {
+      fadeIn();
+      if (reducedMotion.matches) drawStill();
+    },
+    {passive: true},
+  );
   document.addEventListener('visibilitychange', start);
   reducedMotion.addEventListener('change', start);
 

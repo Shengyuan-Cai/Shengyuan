@@ -5,13 +5,27 @@ date: 2022-10-24
 type: landing
 
 sections:
+  - block: subspaces
+    id: home
+    content:
+      username: admin
+      subtitle: Shared subspaces across the brain
+      description: >-
+        Animation of six brain regions. Pairs of regions feed small planes, the private shared subspaces.
+        All regions feed one large plane, the global shared subspace.
+      links:
+        - {name: About, url: '#about'}
+        - {name: Projects, url: '#projects'}
+        - {name: Topics, url: '#topics'}
+        - {name: Contact, url: '#contact'}
+
   - block: about.biography
     id: about
     content:
       title: About me
       # Choose a user profile to display (a folder name within `content/authors/`)
       username: admin
-  
+
   - block: collection
     id: news
     content:
@@ -30,6 +44,8 @@ sections:
 
         09-2024 | I started my PhD at Charité – Universitätsmedizin Berlin.
 
+        <details><summary>Earlier news</summary>
+
         12-07-2024 | Project: [Matching_graphs_spatial_constraints](https://www.logml.ai/projects/Anna-Calissano.html). LOGML Summer School, London Geometry and Machine Learning
     
         28-06-2024 | I presented my [poster](uploads/Shengyuan%20Poster.pdf) at the neurotechnology symposium, Imperial College London.
@@ -39,39 +55,22 @@ sections:
         11-07-2021 | I attended [Neuromatch](https://portal.neuromatchacademy.org/certificate/85beff50-f5f0-477a-ab22-ab3fd0b57288), very happy to learn computational neuroscience with my friends!
     
         02-07-2020 | I attended the summer semester of [Peking University](https://www.oir.pku.edu.cn/summerschool/) and learned FPGA design based on the RISC-V framework.
+
+        </details>
+
     design:
-      columns: '2'
-    
-  - block: collection
-    id: publications
+      columns: '1'
+
+  - block: projects
+    id: projects
     content:
-      title: Publications
-      text: |-
-      filters:
-        folders:
-          - publication
-    design:
-      columns: '2'
-      view: citation
-    
-  - block: tag_cloud
+      title: Projects
+
+  - block: brain_cloud
     id: topics
     content:
       title: Topics
-    design:
-      columns: '2'
-  #- block: accomplishments
-    #id: accomplishments
-    #content:
-      ## Note: `&shy;` is used to add a 'soft' hyphen in a long heading.
-      #title: 'Accomplish&shy;ments'
-      #subtitle:
-      #date_format: Jan 2006
 
-      #items:
-        
-    #design:
-      #columns: '2'
   - block: experience
     id: experience
     content:
@@ -154,7 +153,8 @@ sections:
               * Designed a graph convolutional neural network with the self-attention mechanism for graph feature analysis
               * Outstanding bachelor thesis (top 1%)
     design:
-      columns: '2'
+      columns: '1'
+
   - block: markdown
     id: gallery
     content:
@@ -164,6 +164,7 @@ sections:
         {{< gallery album="my_album" >}}
     design:
       columns: '1'
+
   - block: contact
     id: contact
     content:
@@ -178,5 +179,11 @@ sections:
       # Automatically link email and phone or display as text?
       autolink: false
     design:
-      columns: '2'  
+      columns: '1'
+
+  - block: visitor_map
+    id: visitors
+    content:
+      title: Visitors
+      key: iC3W4SSDcIC-R5ZF4CuhYA1K_Kn1hVT5x6xTmu0FR2o
 ---

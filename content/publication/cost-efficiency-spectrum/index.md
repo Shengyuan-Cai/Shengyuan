@@ -21,4 +21,13 @@ tags:
 - Neuroscience
 - Effective connectivity
 featured: false
+
+venue: "PNAS"
+# Card in the homepage Projects section (layouts/partials/blocks/projects.html)
+figure:
+  file: figure.png
+  focus_x: 102.1
+  focus_y: 7.4
+  zoom: 3.4
+  credit: "Fig. 1, [preprint](https://doi.org/10.65215/ltspreprints.2026.02.02.000118), CC BY-NC 4.0"
 ---

@@ -9,7 +9,7 @@ authors:
 - Yu Zhang
 
 date: "2022-06-10T00:00:00Z"
-doi: ""
+doi: "10.1109/TNSRE.2022.3183023"
 
 # Schedule page publish date (NOT publication's date).
 publishDate: "2022-06-10T00:00:00Z"
@@ -57,5 +57,14 @@ projects: []
 #   E.g. `slides: "example"` references `content/slides/example/index.md`.
 #   Otherwise, set `slides: ""`.
 slides: example
+
+venue: "IEEE Transactions on Neural Systems and Rehabilitation Engineering"
+# Card in the homepage Projects section (layouts/partials/blocks/projects.html)
+figure:
+  file: featured.png
+  focus_x: 43.0
+  focus_y: -3.1
+  zoom: 2.3
+  credit: "Model figure, CC BY 4.0"
 ---
 

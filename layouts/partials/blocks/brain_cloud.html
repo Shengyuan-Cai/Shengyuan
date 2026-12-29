@@ -1,0 +1,8 @@
+{{/* Keywords in the shape of a brain. The layout is stored in data/brain_cloud.json. */}}
+{{ $cloud := site.Data.brain_cloud }}
+<div class="col-12">
+  <svg class="brain-cloud" viewBox="{{ $cloud.viewBox }}" role="img" aria-label="Research keywords arranged in the shape of a brain: {{ range $i, $w := $cloud.words }}{{ if $i }}, {{ end }}{{ $w.t }}{{ end }}">
+    {{ range $cloud.outline }}<path class="brain-line" d="{{ . }}"/>{{ end }}
+    {{ range $cloud.words }}<text class="brain-word tone-{{ .c }}" x="{{ .x }}" y="{{ .y }}" font-size="{{ .s }}" textLength="{{ .w }}" lengthAdjust="spacingAndGlyphs">{{ .t }}</text>{{ end }}
+  </svg>
+</div>

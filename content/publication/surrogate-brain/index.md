@@ -25,4 +25,13 @@ tags:
 - Effective connectivity
 - Representation learning
 featured: false
+
+venue: "Nature Methods"
+# Card in the homepage Projects section (layouts/partials/blocks/projects.html)
+figure:
+  file: figure.png
+  focus_x: 79.8
+  focus_y: 100.0
+  zoom: 4.0
+  credit: "Fig. 1, [preprint](https://arxiv.org/abs/2301.00148), CC BY-NC-SA 4.0"
 ---
