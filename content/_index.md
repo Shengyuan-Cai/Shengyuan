@@ -81,10 +81,10 @@ sections:
           people: Dr. Qiang Wu
           focus: Graph convolutional networks with self-attention for graph feature analysis. Outstanding bachelor thesis (top 1%).
         - years: 2021
-          place: Bethlehem, PA, USA
-          lon: -75.4
-          lat: 40.6
-          bow: 175
+          place: Remote · Bethlehem, PA, USA
+          # Remote work: same place as the stop before, so no trip on the map
+          lon: 117.0
+          lat: 36.7
           company: Lehigh University
           role: Undergraduate research assistant
           people: Dr. Yu Zhang
@@ -93,7 +93,7 @@ sections:
           place: Shenzhen, China
           lon: 114.0
           lat: 22.6
-          bow: -110
+          bow: 0
           company: SUSTech
           role: Research assistant
           people: Dr. Quanying Liu
