@@ -17,7 +17,6 @@ role: Anything worth doing is worth overdoing.
 # Interests to show in the About widget
 interests:
   - Neural population dynamics
-  - Inter-regional communication
   - Neurobehavior
   - Representation learning
   - Brain development
@@ -70,7 +69,7 @@ social:
 highlight_name: true
 ---
 
-Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, supervised by Prof. Andrea Kühn and Dr. Yangfan Peng, in collaboration with Prof. Andrew Sharott at the University of Oxford. I study how brain regions communicate during goal-directed movement, using large-scale Neuropixels recordings.
+Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, in the [Connectivity and Dynamics Lab](https://cbn.charite.de/en/research/connectivity_and_dynamics_lab) of Dr. Yangfan Peng, co-supervised by Prof. Andrea Kühn. I am interested in the population dynamics underlying goal-directed movement.
 {style="text-align: justify;"}
 
 I completed my MRes in Neurotechnology at Imperial College London with [Prof. Simon R. Schultz](https://scholar.google.com/citations?user=OGhN4WkAAAAJ&hl=en&oi=ao).

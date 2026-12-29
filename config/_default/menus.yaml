@@ -10,18 +10,12 @@ main:
   - name: Experience
     url: '#experience'
     weight: 20
-  - name: Projects
-    url: '#projects'
-    weight: 30
   - name: Publications
     url: '#publications'
     weight: 40
   - name: Topics
     url: '#topics'
     weight: 50
-  - name: Posts
-    url: '#posts'
-    weight: 60
   #- name: Accomplishments
    # url: '#accomplishments'
     #weight: 70

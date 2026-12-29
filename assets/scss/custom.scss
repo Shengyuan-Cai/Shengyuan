@@ -1,12 +1,25 @@
-// Neural network background (canvas: layouts/partials/hooks/body-end/neural-background.html)
+// Interactive network background
+// Canvas: layouts/partials/hooks/body-end/neural-background.html
+// Page background colours: data/themes/neural.toml
 
-html {
-  background: #0a0e1a;
+body {
+  --net-node: #d3d7dc;
+  --net-link: 70, 82, 96; // r, g, b
+  --net-link-opacity: 0.3;
+  --net-pulse: 21, 101, 192;
+  --net-panel: rgba(255, 255, 255, 0.82);
+  --net-bar: rgba(246, 247, 248, 0.85);
+  --net-border: rgba(52, 73, 94, 0.16);
 }
 
-body,
 body.dark {
-  background: transparent;
+  --net-node: #55575d;
+  --net-link: 255, 255, 255;
+  --net-link-opacity: 0.32;
+  --net-pulse: 120, 195, 250;
+  --net-panel: rgba(38, 39, 43, 0.82);
+  --net-bar: rgba(43, 44, 48, 0.85);
+  --net-border: rgba(255, 255, 255, 0.14);
 }
 
 #neural-bg {
@@ -18,21 +31,22 @@ body.dark {
   height: 100lvh; // keeps its size when mobile browser bars collapse
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #131a2b 0%, #0a0e1a 85%);
 }
 
 // Frosted navigation bar
 .page-header .navbar {
-  background: rgba(10, 14, 26, 0.78) !important;
+  background: var(--net-bar) !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: none;
-  border-bottom: 1px solid rgba(148, 176, 214, 0.14);
+  border-bottom: 1px solid var(--net-border);
 }
 
 // Translucent cards, so text stays readable above the network
+.card,
 .dark .card,
+.experience .card,
 .dark .experience .card {
-  background: rgba(17, 24, 40, 0.78);
-  border: 1px solid rgba(148, 176, 214, 0.16);
+  background: var(--net-panel);
+  border: 1px solid var(--net-border);
 }

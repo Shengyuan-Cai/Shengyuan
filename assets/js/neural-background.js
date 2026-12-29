@@ -1,144 +1,195 @@
 /**
- * Neural network background.
+ * Interactive network background.
  *
- * Nodes are scattered over the viewport and wired to their nearest neighbours.
- * Every so often a node "fires": spikes travel along its connections and may
- * trigger the nodes they reach. Moving the mouse makes nearby nodes fire.
+ * Nodes of different sizes drift slowly upwards and link up when they are close.
+ * - Click or tap: pushes nearby nodes away, adds a node, and sends a pulse
+ *   through the network from that point.
+ * - Mouse move: nearby nodes gently make way.
+ * Colours come from the --net-* variables in custom.scss (light and dark).
  */
 (function () {
   const canvas = document.getElementById('neural-bg');
   const ctx = canvas && canvas.getContext('2d');
   if (!ctx) return;
 
-  const SPACING = 78; // average distance between nodes (px)
-  const NEIGHBOURS = 4; // connections grown by each node
-  const SPEED = 0.13; // spike speed (px per ms)
-  const FIRE_EVERY = 650; // ms between spontaneous events
-  const HOPS = 5; // how far a cascade can travel
-  const SPREAD = 0.4; // chance of passing a spike on
-  const MAX_SPIKES = 60;
+  const AREA_PER_NODE = 11500; // px² of screen per node
+  const MAX_NODES = 200;
+  const MAX_ADDED = 15; // nodes added by clicking; the oldest goes first
+  const MAX_RADIUS = 14;
+  const LINK_DISTANCE = 150;
+  const DRIFT = 0.012; // px per ms
+  const HOVER_RADIUS = 100;
+  const CLICK_RADIUS = 240;
+  const CLICK_PUSH = 0.55; // px per ms at the click point
+  const PULSE_SPEED = 0.32; // px per ms
+  const PULSE_HOPS = 4;
+  const MAX_PULSES = 150;
+  const IDLE_PULSE_EVERY = 1800; // ms
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pointer = {x: 0, y: 0, active: false};
+  let colors = {};
   let width = 0;
   let height = 0;
   let nodes = [];
-  let edges = [];
-  let spikes = [];
+  let pulses = [];
+  let ripples = [];
   let frame = 0;
   let last = 0;
-  let sinceFire = 0;
-  let lastPointerFire = 0;
+  let sinceIdlePulse = 0;
 
-  // Pre-rendered glow: much cheaper than a new gradient per spike and frame.
-  const glow = document.createElement('canvas');
-  glow.width = glow.height = 32;
-  const g = glow.getContext('2d');
-  const gradient = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  gradient.addColorStop(0, 'rgba(215, 238, 255, 0.95)');
-  gradient.addColorStop(0.3, 'rgba(130, 195, 250, 0.45)');
-  gradient.addColorStop(1, 'rgba(99, 179, 237, 0)');
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, 32, 32);
+  function readColors() {
+    const css = getComputedStyle(document.body);
+    const get = (name) => css.getPropertyValue(name).trim();
+    colors = {
+      node: get('--net-node'),
+      link: get('--net-link'),
+      linkOpacity: parseFloat(get('--net-link-opacity')),
+      pulse: get('--net-pulse'),
+    };
+  }
 
-  function build() {
-    nodes = [];
-    edges = [];
-    spikes = [];
-    // Jittered grid: irregular, but without clumps or holes.
-    for (let y = -SPACING / 2; y < height + SPACING; y += SPACING) {
-      for (let x = -SPACING / 2; x < width + SPACING; x += SPACING) {
-        nodes.push({
-          x: x + (Math.random() - 0.5) * SPACING * 1.1,
-          y: y + (Math.random() - 0.5) * SPACING * 1.1,
-          links: [],
-          charge: 0,
-        });
-      }
-    }
-    nodes.forEach((a, i) => {
-      nodes
-        .map((b, j) => ({j, length: Math.hypot(a.x - b.x, a.y - b.y)}))
-        .filter((c) => c.j !== i && c.length < SPACING * 1.9)
-        .sort((p, q) => p.length - q.length)
-        .slice(0, NEIGHBOURS)
-        .forEach(({j, length}) => {
-          if (a.links.some((l) => l.to === j)) return;
-          a.links.push({to: j, length});
-          nodes[j].links.push({to: i, length});
-          edges.push([a, nodes[j]]);
-        });
+  function createNode(x, y, added) {
+    return {
+      x,
+      y,
+      radius: added ? 5 + Math.random() * 5 : 1 + Math.random() * (MAX_RADIUS - 1),
+      driftX: (Math.random() - 0.5) * DRIFT,
+      driftY: -DRIFT * (0.5 + Math.random()),
+      pushX: 0,
+      pushY: 0,
+      glow: 0,
+      added: Boolean(added),
+    };
+  }
+
+  function push(node, x, y, radius, strength) {
+    const dx = node.x - x;
+    const dy = node.y - y;
+    const d = Math.hypot(dx, dy);
+    if (d >= radius || d === 0) return;
+    const force = strength * (1 - d / radius);
+    node.pushX += (dx / d) * force;
+    node.pushY += (dy / d) * force;
+  }
+
+  // Light up a node and pass the pulse on to linked nodes it has not visited yet.
+  function activate(node, hops, visited, spread) {
+    node.glow = 1;
+    if (hops === 0) return;
+    nodes.forEach((other) => {
+      if (visited.has(other) || pulses.length >= MAX_PULSES) return;
+      if (Math.hypot(other.x - node.x, other.y - node.y) > LINK_DISTANCE) return;
+      if (Math.random() > spread) return;
+      visited.add(other);
+      pulses.push({from: node, to: other, t: 0, hops: hops - 1, visited, spread});
     });
   }
 
-  function send(from, link, hops) {
-    if (spikes.length < MAX_SPIKES) spikes.push({from, to: link.to, length: link.length, t: 0, hops});
-  }
-
-  function fire(i) {
-    const {links} = nodes[i];
-    nodes[i].charge = 1;
-    if (links.length) send(i, links[Math.floor(Math.random() * links.length)], HOPS);
+  function click(x, y) {
+    const added = nodes.filter((n) => n.added);
+    if (added.length >= MAX_ADDED) nodes.splice(nodes.indexOf(added[0]), 1);
+    const node = createNode(x, y, true);
+    nodes.push(node);
+    if (reducedMotion.matches) {
+      draw();
+      return;
+    }
+    nodes.forEach((n) => push(n, x, y, CLICK_RADIUS, CLICK_PUSH));
+    ripples.push({x, y, age: 0});
+    activate(node, PULSE_HOPS, new Set([node]), 0.8);
   }
 
   function update(dt) {
-    const travelling = spikes;
-    spikes = [];
-    const arrived = [];
-    travelling.forEach((s) => {
-      s.t += (SPEED * dt) / s.length;
-      (s.t < 1 ? spikes : arrived).push(s);
+    const damping = Math.exp(-dt / 380);
+    const margin = MAX_RADIUS;
+    nodes.forEach((n) => {
+      if (pointer.active) push(n, pointer.x, pointer.y, HOVER_RADIUS, 0.0006 * dt);
+      n.x += (n.driftX + n.pushX) * dt;
+      n.y += (n.driftY + n.pushY) * dt;
+      n.pushX *= damping;
+      n.pushY *= damping;
+      n.glow *= Math.exp(-dt / 500);
+      if (n.x < -margin) n.x = width + margin;
+      else if (n.x > width + margin) n.x = -margin;
+      if (n.y < -margin) n.y = height + margin;
+      else if (n.y > height + margin) n.y = -margin;
     });
-    arrived.forEach((s) => {
-      nodes[s.to].charge = 1;
-      if (s.hops === 0) return;
-      nodes[s.to].links.forEach((l) => {
-        if (l.to !== s.from && Math.random() < SPREAD) send(s.to, l, s.hops - 1);
-      });
-    });
-    const decay = Math.exp(-dt / 260);
-    nodes.forEach((n) => (n.charge *= decay));
 
-    sinceFire += dt;
-    if (sinceFire > FIRE_EVERY) {
-      sinceFire = 0;
-      fire(Math.floor(Math.random() * nodes.length));
+    const arrived = [];
+    pulses = pulses.filter((p) => {
+      const length = Math.hypot(p.to.x - p.from.x, p.to.y - p.from.y);
+      if (length > LINK_DISTANCE * 1.5) return false; // the link broke
+      p.t += (PULSE_SPEED * dt) / Math.max(length, 1);
+      if (p.t < 1) return true;
+      arrived.push(p);
+      return false;
+    });
+    arrived.forEach((p) => activate(p.to, p.hops, p.visited, p.spread));
+
+    ripples.forEach((r) => (r.age += dt / 700));
+    ripples = ripples.filter((r) => r.age < 1);
+
+    sinceIdlePulse += dt;
+    if (sinceIdlePulse > IDLE_PULSE_EVERY && nodes.length) {
+      sinceIdlePulse = 0;
+      const start = nodes[Math.floor(Math.random() * nodes.length)];
+      activate(start, 3, new Set([start]), 0.3);
     }
+  }
+
+  function circle(x, y, radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
   }
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
 
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(99, 179, 237, 0.13)';
-    ctx.beginPath();
-    edges.forEach(([a, b]) => {
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-    });
-    ctx.stroke();
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i];
+        const b = nodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d >= LINK_DISTANCE) continue;
+        ctx.strokeStyle = `rgba(${colors.link}, ${colors.linkOpacity * (1 - d / LINK_DISTANCE)})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
 
-    ctx.fillStyle = 'rgba(140, 190, 240, 0.4)';
-    nodes.forEach((n) => ctx.fillRect(n.x - 1, n.y - 1, 2, 2));
-
-    ctx.strokeStyle = 'rgba(99, 179, 237, 0.35)';
-    spikes.forEach((s) => {
-      const a = nodes[s.from];
-      const b = nodes[s.to];
-      const x = a.x + (b.x - a.x) * s.t;
-      const y = a.y + (b.y - a.y) * s.t;
+    ctx.lineWidth = 1.5;
+    pulses.forEach((p) => {
+      const x = p.from.x + (p.to.x - p.from.x) * p.t;
+      const y = p.from.y + (p.to.y - p.from.y) * p.t;
+      ctx.strokeStyle = `rgba(${colors.pulse}, 0.5)`;
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
+      ctx.moveTo(p.from.x, p.from.y);
       ctx.lineTo(x, y);
       ctx.stroke();
-      ctx.drawImage(glow, x - 6, y - 6, 12, 12);
+      ctx.fillStyle = `rgba(${colors.pulse}, 0.9)`;
+      circle(x, y, 2.2);
+      ctx.fill();
     });
+
     nodes.forEach((n) => {
-      if (n.charge < 0.04) return;
-      const r = 3 + 6 * n.charge;
-      ctx.globalAlpha = n.charge;
-      ctx.drawImage(glow, n.x - r, n.y - r, 2 * r, 2 * r);
+      ctx.fillStyle = colors.node;
+      circle(n.x, n.y, n.radius);
+      ctx.fill();
+      if (n.glow < 0.03) return;
+      ctx.fillStyle = `rgba(${colors.pulse}, ${0.6 * n.glow})`;
+      circle(n.x, n.y, n.radius + 1.5 * n.glow);
+      ctx.fill();
     });
-    ctx.globalAlpha = 1;
+
+    ripples.forEach((r) => {
+      ctx.strokeStyle = `rgba(${colors.pulse}, ${0.45 * (1 - r.age)})`;
+      circle(r.x, r.y, CLICK_RADIUS * 0.6 * Math.sqrt(r.age));
+      ctx.stroke();
+    });
   }
 
   function loop(now) {
@@ -151,8 +202,9 @@
   function start() {
     cancelAnimationFrame(frame);
     if (reducedMotion.matches) {
-      spikes = [];
-      nodes.forEach((n) => (n.charge = 0));
+      pulses = [];
+      ripples = [];
+      nodes.forEach((n) => (n.glow = 0));
       draw();
     } else if (!document.hidden) {
       last = performance.now();
@@ -163,39 +215,61 @@
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    if (w === width && h === height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (!w || !h || (w === width && h === height)) return;
+    // Stretch the existing network, then add or drop nodes to keep the density.
+    nodes.forEach((n) => {
+      n.x *= w / width;
+      n.y *= h / height;
+    });
     width = w;
     height = h;
+    const count = Math.min(MAX_NODES, Math.round((w * h) / AREA_PER_NODE));
+    while (nodes.length < count) nodes.push(createNode(Math.random() * w, Math.random() * h));
+    nodes.length = count;
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    build();
     draw();
   }
+
+  // A press only counts as a click if the pointer stayed put (not a scroll or a
+  // text selection) and did not land on a link, button or other control.
+  let pressed = null;
+  window.addEventListener('pointerdown', (e) => {
+    const control = e.target.closest && e.target.closest('a, button, input, textarea, select, label, .modal, .fancybox-container');
+    pressed = e.isPrimary && e.button === 0 && !control ? {x: e.clientX, y: e.clientY} : null;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) click(e.clientX, e.clientY);
+    pressed = null;
+  });
+  window.addEventListener('pointercancel', () => (pressed = null));
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    },
+    {passive: true},
+  );
+  document.documentElement.addEventListener('pointerleave', () => (pointer.active = false));
+
+  // The light/dark switch toggles the `dark` class on <body>.
+  new MutationObserver(() => {
+    readColors();
+    draw();
+  }).observe(document.body, {attributes: true, attributeFilter: ['class']});
 
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', start);
   reducedMotion.addEventListener('change', start);
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (reducedMotion.matches || e.timeStamp - lastPointerFire < 140) return;
-      lastPointerFire = e.timeStamp;
-      let nearest = -1;
-      let best = SPACING;
-      nodes.forEach((n, i) => {
-        const d = Math.hypot(n.x - e.clientX, n.y - e.clientY);
-        if (d < best) {
-          best = d;
-          nearest = i;
-        }
-      });
-      if (nearest >= 0) fire(nearest);
-    },
-    {passive: true},
-  );
 
+  readColors();
   resize();
   start();
 })();

@@ -24,7 +24,7 @@ sections:
 
         18-12-2026 | Our paper on [spinal cord coding of sensation in freely moving mice](https://doi.org/10.1186/s10194-026-02483-z) is out in The Journal of Headache and Pain.
 
-        07-2026 | I presented my poster on shared subspaces in multi-regional population activity during goal-directed reaching at the FENS Forum 2026, Barcelona.
+        07-2026 | I presented a poster at the FENS Forum 2026, Barcelona.
 
         22-04-2025 | Our paper on [mapping effective connectivity with a surrogate brain](https://doi.org/10.1038/s41592-025-02654-x) is out in Nature Methods.
 
@@ -54,63 +54,12 @@ sections:
       columns: '2'
       view: citation
     
-  - block: portfolio
-    id: projects
-    content:
-      title: Projects
-      filters:
-        folders:
-          - project
-      default_button_index: 0
-
-      buttons:
-        - name: All
-          tag: '*'
-        - name: Neurobehavior
-          tag: Neurobehavior
-        - name: Other
-          tag: Demo
-    design:
-      # Choose how many columns the section has. Valid values: '1' or '2'.
-      columns: '1'
-      view: showcase
-      # For Showcase view, flip alternate rows?
-      flip_alt_rows: false
-    
   - block: tag_cloud
     id: topics
     content:
       title: Topics
     design:
       columns: '2'
-  - block: collection
-    id: posts
-    content:
-      title: Recent Posts
-      subtitle: ''
-      text: ''
-      # Choose how many pages you would like to display (0 = all pages)
-      count: 5
-      # Filter on criteria
-      filters:
-        folders:
-          - post
-        author: ""
-        category: ""
-        tag: ""
-        exclude_featured: false
-        exclude_future: false
-        exclude_past: false
-        publication_type: ""
-      # Choose how many pages you would like to offset by
-      offset: 0
-      # Page order: descending (desc) or ascending (asc) date.
-      order: desc
-    design:
-      # Choose a layout view
-      view: compact
-      columns: '2'
-    
   #- block: accomplishments
     #id: accomplishments
     #content:
@@ -145,7 +94,7 @@ sections:
           description: |2-
               * **Supervisors:** Prof. Andrea Kühn, Dr. Yangfan Peng
               * **Collaborator:** Prof. Andrew Sharott, University of Oxford
-              * **Research Focus:** How brain regions share information during goal-directed reaching, using multi-region Neuropixels recordings in mice.
+              * **Research Focus:** Population dynamics underlying goal-directed movement.
 
         - title: Master of Research
           company: Imperial College London
@@ -222,13 +171,7 @@ sections:
       subtitle:
       text: |-
       # Contact (add or remove contact options as necessary)
-      email: s.cai23@imperial.ac.uk
       appointment_url: 'https://calendly.com/shengyuan'
-      contact_links:
-        - icon: video
-          icon_pack: fas
-          name: Zoom Me
-          link: 'https://imperial-ac-uk.zoom.us/j/98536867915?pwd=RTVWc2NLSEZ0RmQya1E5ZFN0M2dmZz09'
       # coordinates:
         # latitude: '51.4988'
         # longitude: '-0.176894'

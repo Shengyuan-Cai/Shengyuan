@@ -6,8 +6,7 @@
 # Appearance
 
 appearance:
-  # Dark only: leaving `theme_day` empty also hides the light/dark switch
-  theme_day: ''
+  theme_day: neural
   theme_night: neural
   font: minimal
   font_size: L
@@ -19,7 +18,7 @@ marketing:
     site_type: Person
     local_business_type: ''
     org_name: ''
-    description: 'Shengyuan Cai, PhD student in neuroscience at Charité – Universitätsmedizin Berlin, studying how brain regions communicate during behaviour.'
+    description: 'Shengyuan Cai, PhD student in neuroscience at Charité – Universitätsmedizin Berlin.'
     twitter: 'wowchemy'
   analytics:
     google_analytics: ''

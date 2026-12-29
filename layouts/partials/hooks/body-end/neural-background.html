@@ -1,4 +1,4 @@
-{{/* Animated neural network behind every page. Styles: assets/scss/custom.scss */}}
+{{/* Interactive network behind every page. Styles: assets/scss/custom.scss */}}
 <canvas id="neural-bg" aria-hidden="true"></canvas>
 {{ $js := resources.Get "js/neural-background.js" | minify | fingerprint "md5" }}
 <script src="{{ $js.RelPermalink }}" defer></script>
