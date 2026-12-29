@@ -8,6 +8,7 @@
  * - Hover: the nearest node lights up together with its groups.
  * - Drag a node: the network stretches with it and settles back.
  * - Click or tap: a faint activation spreads from group to group.
+ * The network is fainter wherever text sits on top of it.
  * Colours come from the --net-* variables in custom.scss (light and dark).
  */
 (function () {
@@ -24,6 +25,10 @@
   const SPREAD_HOPS = 3;
   const HOP_DELAY = 190; // ms
   const CLICK_STRENGTH = 0.55;
+  const TEXT = 'h1, h2, h3, h4, p, li, .pub-list-item, .view-citation, .article-metadata, #profile .portrait-title';
+  const TEXT_MARGIN = 28; // px around text that is faded too
+  const TEXT_FADE = 0.3; // share of the normal contrast that is left behind text
+  const TEXT_CHECK_EVERY = 150; // ms
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = {x: 0, y: 0, active: false};
@@ -37,6 +42,7 @@
   let dragged = null;
   let frame = 0;
   let last = 0;
+  let sinceTextCheck = Infinity;
 
   function readColors() {
     const css = getComputedStyle(document.body);
@@ -113,6 +119,8 @@
           speedY: 0,
           glow: 0,
           target: 0,
+          fade: 1,
+          fadeTarget: 1,
           neighbours: [],
           radius: 0,
         });
@@ -167,6 +175,28 @@
     dragged = null;
   }
 
+  // Find out which nodes are behind text at the current scroll position.
+  function checkText() {
+    const boxes = [];
+    document.querySelectorAll(TEXT).forEach((element) => {
+      const box = element.getBoundingClientRect();
+      if (box.width && box.height && box.bottom > -TEXT_MARGIN && box.top < height + TEXT_MARGIN) boxes.push(box);
+    });
+    nodes.forEach((n) => {
+      const behind = boxes.some(
+        (b) =>
+          n.x > b.left - TEXT_MARGIN && n.x < b.right + TEXT_MARGIN && n.y > b.top - TEXT_MARGIN && n.y < b.bottom + TEXT_MARGIN,
+      );
+      n.fadeTarget = behind ? TEXT_FADE : 1;
+    });
+  }
+
+  function drawStill() {
+    checkText();
+    nodes.forEach((n) => (n.fade = n.fadeTarget));
+    draw();
+  }
+
   function nearest(x, y, radius) {
     let best = null;
     let distance = radius;
@@ -212,8 +242,15 @@
       return w.delay > -160; // hold briefly, then fade
     });
 
+    sinceTextCheck += dt;
+    if (sinceTextCheck > TEXT_CHECK_EVERY) {
+      sinceTextCheck = 0;
+      checkText();
+    }
+
     const step = dt / 1000;
     nodes.forEach((n) => {
+      n.fade += (n.fadeTarget - n.fade) * (1 - Math.exp(-dt / 160));
       n.glow += (n.target - n.glow) * (1 - Math.exp(-dt / (n.target > n.glow ? 140 : 520)));
       if (n === dragged) return;
       let pullX = 0;
@@ -250,7 +287,8 @@
       // A group lights up only when all of its nodes are active.
       const glow = Math.min(...g.nodes.map((i) => nodes[i].glow));
       const color = g.nodes.length === 4 ? colors.tetrahedron : colors.triangle;
-      ctx.fillStyle = `rgba(${color}, ${colors.fillOpacity * (g.shade + 4 * glow)})`;
+      const fade = g.nodes.reduce((sum, i) => sum + nodes[i].fade, 0) / g.nodes.length;
+      ctx.fillStyle = `rgba(${color}, ${colors.fillOpacity * fade * (g.shade + 4 * glow)})`;
       g.faces.forEach((face) => {
         ctx.beginPath();
         face.forEach((i) => ctx.lineTo(nodes[i].x, nodes[i].y));
@@ -263,17 +301,19 @@
       const a = nodes[i];
       const b = nodes[j];
       const glow = Math.min(a.glow, b.glow);
+      const fade = (a.fade + b.fade) / 2;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = `rgba(${colors.link}, ${colors.linkOpacity})`;
+      ctx.strokeStyle = `rgba(${colors.link}, ${colors.linkOpacity * fade})`;
       ctx.stroke();
       if (glow < 0.02) return;
-      ctx.strokeStyle = `rgba(${colors.active}, ${Math.min(1, 1.6 * glow)})`;
+      ctx.strokeStyle = `rgba(${colors.active}, ${Math.min(1, 1.6 * glow) * fade})`;
       ctx.stroke();
     });
 
     nodes.forEach((n) => {
+      ctx.globalAlpha = n.fade;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.radius + 1.5 * n.glow, 0, Math.PI * 2);
       ctx.fillStyle = colors.node;
@@ -282,6 +322,7 @@
       ctx.fillStyle = `rgba(${colors.active}, ${n.glow})`;
       ctx.fill();
     });
+    ctx.globalAlpha = 1;
   }
 
   function loop(now) {
@@ -297,7 +338,7 @@
       waves = [];
       dragged = null;
       nodes.forEach((n) => (n.glow = 0));
-      draw();
+      drawStill();
     } else if (!document.hidden) {
       last = performance.now();
       frame = requestAnimationFrame(loop);
@@ -315,7 +356,7 @@
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw();
+    drawStill();
   }
 
   const CONTROLS = 'a, button, input, textarea, select, label, .modal, .fancybox-container';
@@ -370,6 +411,7 @@
   }).observe(document.body, {attributes: true, attributeFilter: ['class']});
 
   window.addEventListener('resize', resize);
+  window.addEventListener('scroll', () => reducedMotion.matches && drawStill(), {passive: true});
   document.addEventListener('visibilitychange', start);
   reducedMotion.addEventListener('change', start);
 
