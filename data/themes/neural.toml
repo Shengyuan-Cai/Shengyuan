@@ -1,0 +1,22 @@
+# Deep-navy theme that sits on top of the animated neural network background.
+name = "Neural"
+
+[light]
+  # Unused (the site is dark only, see `theme_day` in params.yaml) but required by Wowchemy.
+  primary = "#63b3ed"
+
+[dark]
+  primary = "#63b3ed"
+  background = "#0a0e1a"
+
+  link = "#8ecbf7"
+  link_hover = "#c3e4fd"
+
+  menu_primary = "#0a0e1a"
+  menu_text = "#d5deeb"
+  menu_text_active = "#8ecbf7"
+  menu_title = "#ffffff"
+
+  # Transparent, so the network shows through every section
+  home_section_odd = "transparent"
+  home_section_even = "transparent"

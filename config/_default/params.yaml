@@ -6,8 +6,9 @@
 # Appearance
 
 appearance:
-  theme_day: minimal
-  theme_night: minimal
+  # Dark only: leaving `theme_day` empty also hides the light/dark switch
+  theme_day: ''
+  theme_night: neural
   font: minimal
   font_size: L
 
@@ -18,7 +19,7 @@ marketing:
     site_type: Person
     local_business_type: ''
     org_name: ''
-    description: 'A highly-customizable Hugo academic resume theme powered by Wowchemy website builder.'
+    description: 'Shengyuan Cai, PhD student in neuroscience at Charité – Universitätsmedizin Berlin, studying how brain regions communicate during behaviour.'
     twitter: 'wowchemy'
   analytics:
     google_analytics: ''

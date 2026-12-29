@@ -20,9 +20,19 @@ sections:
         folders:
           - news
       text: |-
+        23-12-2026 | Our paper on the [cost–efficiency trade-off in brain-wide communication](https://doi.org/10.1073/pnas.2612026123) is out in PNAS.
+
+        18-12-2026 | Our paper on [spinal cord coding of sensation in freely moving mice](https://doi.org/10.1186/s10194-026-02483-z) is out in The Journal of Headache and Pain.
+
+        07-2026 | I presented my poster on shared subspaces in multi-regional population activity during goal-directed reaching at the FENS Forum 2026, Barcelona.
+
+        22-04-2025 | Our paper on [mapping effective connectivity with a surrogate brain](https://doi.org/10.1038/s41592-025-02654-x) is out in Nature Methods.
+
+        09-2024 | I started my PhD at Charité – Universitätsmedizin Berlin.
+
         12-07-2024 | Project: [Matching_graphs_spatial_constraints](https://www.logml.ai/projects/Anna-Calissano.html). LOGML Summer School, London Geometry and Machine Learning
     
-        28-06-2024 | I will be presenting my [poster](uploads/Shengyuan%20Poster.pdf) at the neurotechnology symposium, Imperial College London.
+        28-06-2024 | I presented my [poster](uploads/Shengyuan%20Poster.pdf) at the neurotechnology symposium, Imperial College London.
     
         10-09-2021 | I received financial support from [National Training Programs of Innovation and Entrepreneurship](http://gjcxcy.bjtu.edu.cn/NewLXItemListForStudentDetail.aspx?ItemNo=862572&year=2021&type=student&IsLXItem=0/), which inspired me to continue to carry out my research!
     
@@ -126,17 +136,29 @@ sections:
       #   Leave `date_end` empty if it's your current employer.
       #   Begin multi-line descriptions with YAML's `|2-` multi-line prefix.
       items:
-    
+
+        - title: PhD Student
+          company: Charité – Universitätsmedizin Berlin
+          company_url: 'https://www.charite.de/en/'
+          location: Berlin, Germany
+          date_start: '2024-09-01'
+          description: |2-
+              * **Supervisors:** Prof. Andrea Kühn, Dr. Yangfan Peng
+              * **Collaborator:** Prof. Andrew Sharott, University of Oxford
+              * **Research Focus:** How brain regions share information during goal-directed reaching, using multi-region Neuropixels recordings in mice.
+
         - title: Master of Research
           company: Imperial College London
           company_url: 'https://www.imperial.ac.uk/neurotechnology/'
           company_logo: imperial
           location: London, United Kingdom
           date_start: '2023-09-30'
+          date_end: '2024-09-30'
           description: |2-
               * **Major:** Neurotechnology
               * **Academic Supervisor:** Dr. Simon Schultz
               * **Relevant Projects:** Graph-theoretic analysis of memory encoding and recall with application to dementia.
+              * **Grade:** Distinction
     
         - title: Research Assistant
           company: Southern University of Science and Technology

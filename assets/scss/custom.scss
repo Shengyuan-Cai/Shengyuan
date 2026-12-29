@@ -1,0 +1,38 @@
+// Neural network background (canvas: layouts/partials/hooks/body-end/neural-background.html)
+
+html {
+  background: #0a0e1a;
+}
+
+body,
+body.dark {
+  background: transparent;
+}
+
+#neural-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; // keeps its size when mobile browser bars collapse
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #131a2b 0%, #0a0e1a 85%);
+}
+
+// Frosted navigation bar
+.page-header .navbar {
+  background: rgba(10, 14, 26, 0.78) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+  border-bottom: 1px solid rgba(148, 176, 214, 0.14);
+}
+
+// Translucent cards, so text stays readable above the network
+.dark .card,
+.dark .experience .card {
+  background: rgba(17, 24, 40, 0.78);
+  border: 1px solid rgba(148, 176, 214, 0.16);
+}
