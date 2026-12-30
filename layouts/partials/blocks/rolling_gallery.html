@@ -10,7 +10,9 @@
       {{ if eq .ResourceType "image" }}
       {{ $small := .Resize "x480 webp q78" }}
       {{ $large := .Fit "1800x1800 webp q82" }}
-      {{ $caption := index $captions (path.Base .Name) }}
+      {{ $file := path.Base .Name | lower }}
+      {{ $caption := "" }}
+      {{ range $name, $text := $captions }}{{ if eq (lower $name) $file }}{{ $caption = $text }}{{ end }}{{ end }}
       <li>
         <a data-fancybox="photos" data-type="image" href="{{ $large.RelPermalink }}"{{ with $caption }} data-caption="{{ . }}"{{ end }}>
           <img src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $caption | default "Photo" }}" draggable="false">

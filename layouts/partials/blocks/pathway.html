@@ -17,9 +17,10 @@
     <circle class="pathway-traveller" r="3.4"/>
   </svg>
   <ol class="pathway-row">
-    {{ range $i, $item := $items }}
+    {{ range $k := seq (sub (len $items) 1) -1 0 }}
+    {{ with index $items $k }}
     <li>
-      <button type="button" class="pathway-item" data-stop="{{ $i }}">
+      <button type="button" class="pathway-item" data-stop="{{ $k }}">
         <span class="pathway-years">{{ .years }}</span>
         <span class="pathway-place">{{ .place }}</span>
         <span class="pathway-company">{{ .company }}</span>
@@ -27,6 +28,7 @@
         <span class="pathway-people">{{ .people }}</span>
       </button>
     </li>
+    {{ end }}
     {{ end }}
   </ol>
   <div class="pathway-details">

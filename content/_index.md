@@ -131,8 +131,11 @@ sections:
       title: Gallery
       # Shows every photo in assets/media/albums/my_album. To add a photo, put it in that folder.
       album: my_album
-      # Optional: a short caption per file, e.g. `graduation1.jpg: Qingdao, China · 2022`
-      captions: {}
+      # Optional: a short caption per file
+      captions:
+        dji_mimo_20231219_171812_20231219171812_1703063730146_photo.JPG: COSYNE, Portugal · 2024
+        graduation1.jpg: Graduation, Qingdao · 2022
+        IMG_0649.JPG: Brussels · 2025
     design:
       columns: '1'
 

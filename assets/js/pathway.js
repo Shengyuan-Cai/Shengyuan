@@ -1,5 +1,6 @@
 /**
- * Experience: travels along the stops on the world map, one after the other.
+ * Experience: the row lists the positions, newest first, and shows the current one.
+ * Meanwhile the path to it is retraced on the world map, starting from the complete path.
  * Pointing at a stop, or clicking it, shows that one and pauses the journey.
  */
 (function () {
@@ -7,15 +8,15 @@
   if (!root) return;
 
   const TRAVEL = 1.5; // seconds from one stop to the next
-  const STAY = 2.1; // seconds at a stop
+  const STAY = 0.7; // seconds at a stop on the way
+  const REST = 7; // seconds at the current position
   const NS = 'http://www.w3.org/2000/svg';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stops = [...root.querySelectorAll('.pathway-stop')];
-  const items = [...root.querySelectorAll('.pathway-item')];
+  const items = [...root.querySelectorAll('.pathway-item')].sort((a, b) => a.dataset.stop - b.dataset.stop);
   const details = [...root.querySelectorAll('.pathway-details p')];
   const lines = root.querySelector('.pathway-lines');
-  const row = root.querySelector('.pathway-row');
   const traveller = root.querySelector('.pathway-traveller');
   const at = stops.map((s) => ({x: +s.dataset.x, y: +s.dataset.y, bow: +s.dataset.bow}));
 
@@ -36,8 +37,12 @@
     return {line, length};
   });
 
-  let current = -1;
-  let time = 0;
+  const latest = stops.length - 1;
+  const step = STAY + TRAVEL;
+
+  let onMap = -1; // stop highlighted on the map
+  let inRow = -1; // stop described in the row
+  let time = 0; // starts at the current position
   let last = 0;
   let frame = 0;
   let visible = false;
@@ -56,33 +61,30 @@
       traveller.setAttribute('cx', p.x);
       traveller.setAttribute('cy', p.y);
     }
-    if (stop === current) return;
-    current = stop;
-    [stops, items, details].forEach((list) => list.forEach((e, i) => e.classList.toggle('active', i === stop)));
-    stops.forEach((e, i) => e.classList.toggle('visited', i < stop));
-    // On phones the stops are a row that is swiped: keep the current one in view
-    if (row.scrollWidth > row.clientWidth && chosen < 0) {
-      const item = items[stop].parentElement;
-      row.scrollTo({left: item.offsetLeft - row.offsetLeft - (row.clientWidth - item.offsetWidth) / 2, behavior: 'smooth'});
-    }
+    const mark = (lists, i) => lists.forEach((list) => list.forEach((e, k) => e.classList.toggle('active', k === i)));
+    if (stop !== onMap) mark([stops], (onMap = stop));
+    const described = chosen < 0 ? latest : chosen;
+    if (described !== inRow) mark([items, details], (inRow = described));
   }
 
   function loop(now) {
-    time += Math.max(0, Math.min(now - last, 50)) / 1000;
+    time += Math.max(0, Math.min(now - last, 250)) / 1000;
     last = now;
-    const step = STAY + TRAVEL;
-    const total = step * stops.length + 1.5;
-    time %= total;
-    const stop = Math.min(stops.length - 1, Math.floor(time / step));
-    const s = Math.min(1, Math.max(0, (time - stop * step - STAY) / TRAVEL));
-    show(stop, stop < stops.length - 1 ? s * s * (3 - 2 * s) : 0);
+    time %= REST + step * latest;
+    const way = time - REST;
+    if (way < 0) show(latest, 0);
+    else {
+      const stop = Math.floor(way / step);
+      const s = Math.min(1, Math.max(0, (way - stop * step - STAY) / TRAVEL));
+      show(stop, s * s * (3 - 2 * s));
+    }
     frame = requestAnimationFrame(loop);
   }
 
   function start() {
     cancelAnimationFrame(frame);
     if (chosen >= 0) show(chosen, 0);
-    else if (reducedMotion.matches) show(stops.length - 1, 0);
+    else if (reducedMotion.matches) show(latest, 0);
     else if (visible && !document.hidden) {
       last = performance.now();
       frame = requestAnimationFrame(loop);
@@ -95,7 +97,7 @@
   };
   const release = () => {
     if (chosen < 0) return;
-    time = chosen * (STAY + TRAVEL);
+    time = 0;
     chosen = -1;
     start();
   };
@@ -105,7 +107,6 @@
     e.addEventListener('click', choose);
   });
   root.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release());
-  row.addEventListener('touchmove', () => chosen < 0 && ((chosen = current), start()), {passive: true}); // swiping pauses
   root.addEventListener('focusout', release);
 
   new IntersectionObserver(([entry]) => {
@@ -114,5 +115,5 @@
   }).observe(root);
   document.addEventListener('visibilitychange', start);
   reducedMotion.addEventListener('change', start);
-  show(0, 0);
+  show(latest, 0);
 })();

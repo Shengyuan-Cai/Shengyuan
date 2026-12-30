@@ -39,7 +39,7 @@
   }
 
   function loop(now) {
-    const dt = Math.max(0, Math.min(now - last, 50)) / 1000;
+    const dt = Math.max(0, Math.min(now - last, 250)) / 1000;
     last = now;
     if (Math.abs(strip.scrollLeft - position) > 2) position = strip.scrollLeft; // moved by hand
     const resting = hovered || drag || now < touchedUntil || strip.querySelector(':focus-visible') || document.querySelector('.fancybox__container, .fancybox-container');
