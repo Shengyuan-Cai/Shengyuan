@@ -1,0 +1,22 @@
+{{/* A small lock icon that opens the photo gallery after the passphrase is entered.
+     The photos are published only in encrypted form (AES-256) and are decrypted in the browser.
+     To change photos or passphrase, see scripts/lock-gallery.py. */}}
+{{ $file := resources.Get "media/private-gallery.bin" | fingerprint "md5" }}
+{{ $js := resources.Get "js/private-gallery.js" | minify | fingerprint "md5" }}
+<div class="col-12 private">
+  <button type="button" class="private-open" aria-label="Private gallery" title="Private gallery"><i class="fas fa-lock"></i></button>
+  <dialog class="private-dialog" data-file="{{ $file.RelPermalink }}" aria-label="Private gallery">
+    <button type="button" class="private-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+    <form class="private-form">
+      <input type="text" name="username" value="gallery" autocomplete="username" hidden>
+      <label for="private-passphrase">Private gallery</label>
+      <div>
+        <input type="password" id="private-passphrase" autocomplete="current-password" placeholder="Passphrase" required>
+        <button type="submit">Open</button>
+      </div>
+      <p class="private-message" role="status"></p>
+    </form>
+    <div class="rolling" tabindex="0" role="region" aria-label="Photos" hidden></div>
+  </dialog>
+</div>
+<script src="{{ $js.RelPermalink }}" defer></script>

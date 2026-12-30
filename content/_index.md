@@ -11,8 +11,8 @@ sections:
       username: admin
       position: PhD student at [Charité – Universitätsmedizin Berlin](https://www.charite.de/en/)
       description: >-
-        Animation of a transparent mouse brain with three highlighted regions. The regions move apart,
-        show activity of their own, and then the activity they share.
+        Animation of a transparent mouse brain with six highlighted regions. The regions move apart,
+        show activity of their own, then the activity each pair shares, and finally the activity all of them share.
 
   - block: about.biography
     id: about
@@ -125,23 +125,12 @@ sections:
           people: Prof. Andrea Kühn, Dr. Yangfan Peng
           focus: Population dynamics underlying goal-directed movement, in collaboration with Prof. Andrew Sharott, University of Oxford.
 
-  - block: rolling_gallery
-    id: gallery
-    content:
-      title: Gallery
-      # Shows every photo in assets/media/albums/my_album. To add a photo, put it in that folder.
-      album: my_album
-      # Optional: a short caption per file
-      captions:
-        dji_mimo_20231219_171812_20231219171812_1703063730146_photo.JPG: COSYNE, Portugal · 2024
-        graduation1.jpg: Graduation, Qingdao · 2022
-        IMG_0649.JPG: Brussels · 2025
-    design:
-      columns: '1'
-
   - block: visitor_map
     id: visitors
     content:
       title: Visitors
       key: iC3W4SSDcIC-R5ZF4CuhYA1K_Kn1hVT5x6xTmu0FR2o
+
+  - block: private_gallery
+    id: gallery
 ---

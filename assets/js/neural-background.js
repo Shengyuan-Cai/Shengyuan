@@ -372,7 +372,7 @@
     drawStill();
   }
 
-  const CONTROLS = 'a, button, input, textarea, select, label, .modal, .fancybox-container';
+  const CONTROLS = 'a, button, input, textarea, select, label, .modal, dialog';
   const CONTENT = 'p, h1, h2, h3, h4, h5, h6, li, img, .card, .navbar, .article-container';
   const within = (e, selector) => Boolean(e.target.closest && e.target.closest(selector));
 

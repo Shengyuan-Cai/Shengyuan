@@ -1,17 +1,19 @@
 /**
- * Opening scene: a transparent mouse brain with three highlighted components.
+ * Opening scene: a transparent mouse brain with six highlighted components.
  *
  * 1. Together: the components sit in the brain and exchange pulses.
  * 2. Apart:    they move out of the brain and keep interacting.
  * 3. Private:  each one gets a plane with activity of its own.
- * 4. Shared:   all of them feed one plane, where their activity follows the same path.
+ * 4. Shared:   each pair of neighbours feeds one plane, where both follow the same path.
+ * 5. Global:   all of them feed one plane together.
  *
  * Moving the mouse turns the brain, pointing at a component makes it fire and a
- * click goes to the next step. Colours: --scene-* in custom.scss.
+ * click goes to the next step. Colours: --region-* in custom.scss.
  *
  * Shapes: Allen Mouse Brain Common Coordinate Framework (CCFv3), simplified, in
- * assets/media/opening/brain.bin. The file holds four blocks (brain, sensory
- * thalamus, primary and secondary motor cortex), each with uint16 counts
+ * assets/media/opening/brain.bin. The file holds seven blocks: the brain,
+ * superior colliculus (motor), substantia nigra (reticular part), sensory thalamus,
+ * striatum, primary and secondary motor cortex. Each has uint16 counts
  * [vertices, triangles, neurons, 0], int16 vertices, uint16 triangles, int16 neurons.
  */
 (function () {
@@ -23,19 +25,31 @@
 
   const TAU = Math.PI * 2;
   // Start of each step and length of the loop, in seconds.
-  const STEPS = {together: 0, apart: 3.4, private: 5.8, shared: 10, back: 15.6, end: 18.2};
+  const STEPS = {together: 0, apart: 3.4, private: 6, pairs: 9.2, global: 13, back: 18.6, end: 21.2};
+  const COUNT = 6;
+  const PAIRS = [0, 1, 2]; // pair p holds the components 2p and 2p + 1
   const TRAIL = 0.78; // share of a full turn that stays visible behind a trajectory
   const YAW = -0.42;
   const PITCH = 0.3;
 
-  // Trajectories in plane coordinates from -1 to 1: one per component, and the shared one.
+  // Trajectories in plane coordinates from -1 to 1: one per component, one per pair, and the global one.
   const PRIVATE_PATHS = [
+    (t) => [0.62 * Math.cos(t), 0.5 * Math.sin(t) + 0.18 * Math.sin(2 * t + 0.6)],
+    (t) => [0.6 * Math.cos(t) + 0.14 * Math.cos(3 * t), 0.6 * Math.sin(t)],
     (t) => [0.66 * Math.cos(t) + 0.12 * Math.cos(2 * t), 0.62 * Math.sin(t)],
+    (t) => [0.68 * Math.sin(t + 0.4), 0.56 * Math.cos(t) + 0.14 * Math.cos(2 * t)],
     (t) => [0.7 * Math.sin(t), 0.6 * Math.sin(2 * t)],
     (t) => [0.6 * Math.cos(t) - 0.18 * Math.cos(3 * t), 0.56 * Math.sin(t + 0.5) + 0.14 * Math.sin(2 * t)],
   ];
-  const sharedPath = (t) => [0.74 * Math.cos(t) + 0.12 * Math.cos(2 * t + 1), 0.6 * Math.sin(t) + 0.14 * Math.sin(3 * t)];
-  const LINKS = [[0, 1], [1, 2], [2, 0]];
+  const PAIR_PATHS = [
+    (t) => [0.7 * Math.cos(t), 0.54 * Math.sin(t) + 0.12 * Math.sin(2 * t + 1)],
+    (t) => [0.72 * Math.sin(t), 0.54 * Math.cos(t) - 0.14 * Math.cos(3 * t)],
+    (t) => [0.66 * Math.cos(t) + 0.14 * Math.cos(2 * t), 0.56 * Math.sin(t + 0.4)],
+  ];
+  const globalPath = (t) => [0.74 * Math.cos(t) + 0.12 * Math.cos(2 * t + 1), 0.6 * Math.sin(t) + 0.14 * Math.sin(3 * t)];
+  const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 3], [2, 5]];
+  const speedOf = (i) => 1.45 + 0.17 * ((i * 2) % 5); // private activity
+  const pairSpeed = (p) => 1.3 + 0.12 * p;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let colors = {};
@@ -43,8 +57,9 @@
   let width = 0;
   let height = 0;
   let brain = null; // {x, y, scale}
-  let parts = []; // the three components
-  let shared = null;
+  let parts = []; // the components
+  let pairs = []; // planes of the pairs
+  let global = null; // plane of all
   let blocks = null; // shapes from brain.bin
   let gl = null;
   let time = 0;
@@ -53,7 +68,7 @@
   let frame = 0;
   let visible = true;
   const turn = {yaw: 0, pitch: 0, toYaw: 0, toPitch: 0};
-  const fire = [0, 0, 0];
+  const fire = new Array(COUNT).fill(0);
   let hovered = -1;
 
   const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -70,8 +85,11 @@
     colors = {
       ink: get('--scene-ink'),
       paper: get('--scene-paper'),
-      shared: get('--scene-global'),
-      parts: [get('--scene-thalamus'), get('--scene-motor-1'), get('--scene-motor-2')],
+      brain: get('--region-brain'),
+      neuron: get('--region-neuron'),
+      global: get('--region-global'),
+      pairs: PAIRS.map((p) => get(`--region-pair-${p + 1}`)),
+      parts: Array.from({length: COUNT}, (_, i) => get(`--region-${i + 1}`)),
     };
   }
   const rgb = (text) => text.split(',').map((v) => parseFloat(v) / 255);
@@ -156,8 +174,8 @@
           gl_FragColor = vec4(color * a, a);
         } else {
           m *= sign(m.z);
-          float light = 0.62 + 0.42 * max(0.0, dot(m, normalize(vec3(-0.4, 0.75, 0.55))));
-          vec3 c = mix(color * light, vec3(1.0), 0.28 * rim + 0.16 * glow);
+          float light = 0.78 + 0.26 * max(0.0, dot(m, normalize(vec3(-0.4, 0.75, 0.55))));
+          vec3 c = mix(color * light, vec3(1.0), 0.16 * rim + 0.12 * glow);
           gl_FragColor = vec4(c * opacity, opacity);
         }
       }`));
@@ -218,17 +236,19 @@
 
   function layout() {
     const small = width < 768;
-    const size = small ? Math.min(width * 0.12, height * 0.075) : Math.min(width * 0.075, height * 0.125);
-    const span = small ? 0.33 : Math.min(0.31, (height * 0.62) / width);
-    const planeWidth = small ? width * 0.26 : Math.min(width * 0.15, height * 0.26);
-    const plane = (x, y, w, h, skew) => ({x, y, w, h, skew});
-    brain = {x: width / 2, y: height * (small ? 0.25 : 0.3), scale: Math.min(width * 0.44, height * (small ? 0.36 : 0.42))};
-    parts = [0, 1, 2].map((i) => {
-      const x = width / 2 + (i - 1) * span * width;
-      return {x, y: height * (small ? 0.12 : 0.145), size: size * [0.72, 1, 1][i], plane: plane(x, height * (small ? 0.255 : 0.325), planeWidth, planeWidth * 0.42, -planeWidth * 0.13)};
+    const gap = small ? width * 0.325 : Math.min(width * 0.31, height * 0.74); // between the pairs
+    const size = small ? Math.min(width * 0.066, height * 0.05) : Math.min(width * 0.052, height * 0.098);
+    const planeWidth = small ? width * 0.135 : Math.min(width * 0.108, height * 0.2);
+    const pairWidth = small ? width * 0.27 : Math.min(width * 0.19, height * 0.36);
+    const globalWidth = small ? width * 0.7 : Math.min(width * 0.4, height * 0.78);
+    const plane = (x, y, w, flat) => ({x, y, w, h: w * flat, skew: -w * flat * 0.32});
+    brain = {x: width / 2, y: height * (small ? 0.27 : 0.31), scale: Math.min(width * 0.44, height * (small ? 0.36 : 0.42))};
+    parts = Array.from({length: COUNT}, (_, i) => {
+      const x = width / 2 + (Math.floor(i / 2) - 1) * gap + (i % 2 ? 1 : -1) * gap * 0.24;
+      return {x, y: height * (small ? 0.115 : 0.135), size: size * [0.8, 0.72, 0.8, 1, 1, 1][i], plane: plane(x, height * (small ? 0.235 : 0.302), planeWidth, 0.4)};
     });
-    const w = small ? width * 0.7 : Math.min(width * 0.4, height * 0.72);
-    shared = plane(width / 2, height * (small ? 0.42 : 0.53), w, w * 0.25, -w * 0.09);
+    pairs = PAIRS.map((p) => plane(width / 2 + (p - 1) * gap, height * (small ? 0.345 : 0.43), pairWidth, 0.25));
+    global = plane(width / 2, height * (small ? 0.475 : 0.566), globalWidth, small ? 0.22 : 0.165);
   }
 
   const onPlane = (p, u, v) => [p.x + (u * p.w) / 2 + v * p.skew, p.y - (v * p.h) / 2];
@@ -310,13 +330,16 @@
     const t = time;
     const gone = ease(STEPS.back, 2.2, t);
     const apart = ease(STEPS.apart, 2.4, t) * (1 - gone);
-    const own = ease(STEPS.private, 1.1, t) * (1 - ease(STEPS.back - 0.5, 0.9, t));
-    const common = ease(STEPS.shared, 1.6, t) * (1 - ease(STEPS.back - 0.3, 1, t));
-    const ownOn = own * mix(1, 0.35, common);
+    const leave = 1 - ease(STEPS.back - 0.5, 1, t);
+    const own = ease(STEPS.private, 1.1, t) * leave;
+    const paired = ease(STEPS.pairs, 1.4, t) * leave;
+    const all = ease(STEPS.global, 1.6, t) * leave;
+    const ownOn = own * mix(1, 0.55, paired) * mix(1, 0.6, all);
+    const pairedOn = paired * mix(1, 0.55, all);
 
     const sway = reducedMotion.matches ? 0 : Math.sin(clock * 0.35) * 0.2;
     const matrix = rotation(YAW + sway + turn.yaw, PITCH + turn.pitch);
-    const shell = mix(1, 0.22, apart) * mix(1, 0.5, Math.max(own, common));
+    const shell = mix(1, 0.22, apart) * mix(1, 0.45, own);
 
     ctx.clearRect(0, 0, width, height);
     if (gl) {
@@ -331,7 +354,7 @@
       if (!blocks) return {x: part.x, y: part.y, scale: part.size, matrix};
       const block = blocks[i + 1];
       const [dx, dy] = apply(matrix, ...block.centre);
-      const own = rotation(YAW + sway * 1.6 + turn.yaw * 1.4 + (i - 1) * 0.25 * apart, PITCH + turn.pitch);
+      const own = rotation(YAW + sway * 1.6 + turn.yaw * 1.4 + (i - 2.5) * 0.12 * apart, PITCH + turn.pitch);
       const lift = Math.sin(apart * Math.PI) * height * 0.03;
       return {
         x: mix(brain.x + dx * brain.scale, part.x, apart),
@@ -349,7 +372,7 @@
         drawShape(blocks[i + 1], p.matrix, [p.x, p.y], p.scale, colors.parts[i], mix(0.86, 0.95, apart), false, fire[i]);
       });
       g.disable(g.DEPTH_TEST);
-      drawShape(blocks[0], matrix, [brain.x, brain.y], brain.scale, dark ? '205, 220, 240' : '84, 98, 118', shell, true, 0);
+      drawShape(blocks[0], matrix, [brain.x, brain.y], brain.scale, colors.brain, shell, true, 0);
     }
 
     // Neurons all over the brain, blinking now and then.
@@ -368,21 +391,28 @@
     // The components talk to one another all the time.
     LINKS.forEach(([i, j], k) => {
       const [a, b] = [now[i], now[j]];
-      const reach = (k === 2 ? -0.24 : -0.1) * (width < 768 ? 0.6 : 1);
-      const bow = mix(-0.22 * brain.scale, reach * height * (k === 2 ? 1 : 0.8), apart);
+      const far = j - i > 1;
+      const reach = (far ? -0.2 : -0.075) * (width < 768 ? 0.6 : 1);
+      const bow = mix(-0.2 * brain.scale, reach * height, apart);
       const middle = [(a.x + b.x) / 2, (a.y + b.y) / 2 + bow];
       const burst = Math.max(fire[i], fire[j]);
-      const calm = mix(1, 0.45, own);
-      drawRoute([[a.x, a.y], middle, [b.x, b.y]], colors.parts[i], (0.32 + 0.3 * burst) * calm, Math.min(1, 0.9 * calm + burst), 0.42, k * 0.21);
-      drawRoute([[b.x, b.y], middle, [a.x, a.y]], colors.parts[j], 0, Math.min(1, 0.9 * calm + burst), 0.36, k * 0.17 + 0.25);
+      const calm = mix(1, 0.4, own);
+      drawRoute([[a.x, a.y], middle, [b.x, b.y]], colors.parts[i], (0.26 + 0.3 * burst) * calm, Math.min(1, 0.75 * calm + burst), 0.36, k * 0.21);
+      drawRoute([[b.x, b.y], middle, [a.x, a.y]], colors.parts[j], 0, Math.min(1, 0.75 * calm + burst), 0.3, k * 0.17 + 0.25);
     });
 
-    // From every component to the shared plane.
-    if (common > 0.01) {
+    // From the components to the plane of their pair, and from the pairs to the global plane.
+    if (paired > 0.01) {
       parts.forEach((part, i) => {
-        const end = onPlane(shared, (i - 1) * 0.72, 1);
-        const route = [[now[i].x, now[i].y], [mix(part.x, end[0], 0.12), mix(part.y, end[1], 0.86)], end];
-        drawRoute(route, colors.parts[i], 0.4 * common, common, 0.5, i * 0.13);
+        const p = pairs[Math.floor(i / 2)];
+        const end = onPlane(p, (i % 2 ? 1 : -1) * 0.1, 1);
+        drawRoute([[now[i].x, now[i].y], [mix(part.x, end[0], 0.92), mix(part.y, end[1], 0.22)], end], colors.parts[i], 0.45 * pairedOn, pairedOn, 0.42, i * 0.13);
+      });
+    }
+    if (all > 0.01) {
+      pairs.forEach((p, k) => {
+        const [from, to] = [onPlane(p, 0, -1), onPlane(global, (k - 1) * 0.6, 1)];
+        drawRoute([from, [from[0], mix(from[1], to[1], 0.7)], to], colors.pairs[k], 0.5 * all, all, 0.46, k * 0.17);
       });
     }
 
@@ -395,35 +425,42 @@
       ctx.lineTo(part.x, part.plane.y - part.plane.h / 2);
       ctx.stroke();
       drawPlane(part.plane, colors.parts[i], ownOn, own);
-      drawTrajectory(part.plane, PRIVATE_PATHS[i], clock * (1.5 + 0.35 * i) + i * 2, colors.parts[i], ownOn, 1.8);
+      drawTrajectory(part.plane, PRIVATE_PATHS[i], clock * speedOf(i) + i * 2, colors.parts[i], ownOn, 1.6);
     });
 
-    drawPlane(shared, colors.shared, common, common);
-    parts.forEach((_, i) => {
-      const scale = 1 + (i - 1) * 0.075;
-      const path = (s) => sharedPath(s).map((v) => v * scale);
-      drawTrajectory(shared, path, clock * 1.25, colors.parts[i], common, 2);
+    // The activity of the members follows the same path, a little apart from each other.
+    const drawTogether = (p, path, members, on, speed, distance) =>
+      members.forEach((i, k) => {
+        const scale = 1 + (k - (members.length - 1) / 2) * distance;
+        drawTrajectory(p, (s) => path(s).map((v) => v * scale), clock * speed, colors.parts[i], on, 1.7);
+      });
+    pairs.forEach((p, k) => {
+      drawPlane(p, colors.pairs[k], pairedOn, paired);
+      drawTogether(p, PAIR_PATHS[k], [2 * k, 2 * k + 1], pairedOn, pairSpeed(k), 0.11);
     });
+    drawPlane(global, colors.global, all, all);
+    drawTogether(global, globalPath, parts.map((_, i) => i), all, 1.2, 0.045);
 
-    // Neurons of the components: driven by their own and by the shared activity.
+    // Neurons of the components: driven by their own, the pair's and the global activity.
     if (blocks) {
       parts.forEach((_, i) => {
         const {neurons, centre} = blocks[i + 1];
         for (let k = 0; k < neurons.length; k += 3) {
           const p = apply(now[i].matrix, neurons[k] - centre[0], neurons[k + 1] - centre[1], neurons[k + 2] - centre[2]);
           const phase = k * 2.399;
-          const alone = Math.max(0, Math.cos(clock * (1.5 + 0.35 * i) + i * 2 - phase)) ** 3;
-          const joint = Math.max(0, Math.cos(clock * 1.25 - phase)) ** 3;
-          const active = Math.min(1, mix(alone, joint, common) + fire[i] * 0.8);
+          const alone = Math.max(0, Math.cos(clock * speedOf(i) + i * 2 - phase)) ** 3;
+          const joint = Math.max(0, Math.cos(clock * pairSpeed(Math.floor(i / 2)) - phase)) ** 3;
+          const together = Math.max(0, Math.cos(clock * 1.2 - phase)) ** 3;
+          const active = Math.min(1, mix(mix(alone, joint, paired), together, all) + fire[i] * 0.8);
           const [x, y] = [now[i].x + p[0] * now[i].scale, now[i].y - p[1] * now[i].scale];
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.75 * active})`;
+          ctx.fillStyle = `rgba(${colors.neuron}, ${0.25 + 0.65 * active})`;
           ctx.beginPath();
-          ctx.arc(x, y, 1 + 1.5 * active, 0, TAU);
+          ctx.arc(x, y, 0.9 + 1.1 * active, 0, TAU);
           ctx.fill();
           if (active > 0.5) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${0.22 * active})`;
+            ctx.fillStyle = `rgba(${colors.neuron}, ${0.16 * active})`;
             ctx.beginPath();
-            ctx.arc(x, y, 5.5 * active, 0, TAU);
+            ctx.arc(x, y, 4.4 * active, 0, TAU);
             ctx.fill();
           }
         }
@@ -435,7 +472,7 @@
   /* ---------- Time and interaction ---------- */
 
   function loop(at) {
-    const dt = Math.max(0, Math.min(at - last, 50)) / 1000;
+    const dt = Math.max(0, Math.min(at - last, 250)) / 1000;
     last = at;
     clock += dt;
     time = (time + dt) % STEPS.end;
@@ -490,7 +527,7 @@
   });
   stage.addEventListener('click', (e) => {
     if (e.target.closest('a') || reducedMotion.matches) return;
-    time = [STEPS.apart, STEPS.private, STEPS.shared, STEPS.back].find((s) => s > time) || STEPS.together;
+    time = [STEPS.apart, STEPS.private, STEPS.pairs, STEPS.global, STEPS.back].find((s) => s > time) || STEPS.together;
   });
 
   new MutationObserver(() => {
