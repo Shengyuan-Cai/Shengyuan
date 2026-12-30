@@ -368,14 +368,10 @@ html:lang(zh) {
 .projects {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1.4rem;
+  gap: 1.2rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-#projects .container {
-  max-width: 1360px;
 }
 
 .project {
@@ -458,6 +454,17 @@ html:lang(zh) {
   transform: none;
 }
 
+// Wide screens: long lists of authors would make one card much taller than the others
+@media (min-width: 992px) {
+  .project-many-authors .project-authors {
+    display: none;
+  }
+
+  .project-many-authors .project-authors-short {
+    display: block;
+  }
+}
+
 // Topics: layouts/partials/blocks/brain_cloud.html
 .brain-cloud {
   display: block;
@@ -498,14 +505,10 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
 }
 
 // Experience: layouts/partials/blocks/pathway.html
-#experience .container {
-  max-width: 1500px;
-}
-
 .pathway-map {
   display: block;
   width: 100%;
-  max-width: 980px;
+  max-width: 860px;
   margin: -0.8rem auto 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
@@ -961,18 +964,18 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
   }
 }
 
-// Visitor map (mapmyvisitors.com). The widget sets its colours inline, hence !important.
+// Visitor map: layouts/partials/blocks/visitor_map.html
 #visitors {
   padding: 6px 0 20px;
 }
 
 .visitors {
-  max-width: 270px;
+  max-width: 330px;
   margin: 0 auto;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--net-border);
   border-radius: 4px;
-  background: #fff; // same as the map picture
+  background: var(--net-panel);
   text-align: center;
 
   h2 {
@@ -981,48 +984,6 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
     font-size: 0.95rem;
   }
 
-  .mapmyvisitors-map-container {
-    display: flex;
-    flex-direction: column;
-    background: transparent !important;
-  }
-
-  .mapmyvisitors-map {
-    order: -1;
-    clip-path: inset(0 4%); // the map picture has zoom buttons drawn in its corner
-    background: url('https://mapmyvisitors.com/generated_content/backs/bg-w_900-co_ffffff-cl_c9d0d8.png') center / 100% 100% !important;
-  }
-
-  .mapmyvisitors-visitors {
-    margin-top: 0.3rem;
-    font: 0.78rem Roboto, Arial, sans-serif !important;
-    color: RGBA(var(--scene-ink), 0.72) !important;
-  }
-
-  .mapmyvisitors-date {
-    display: none !important;
-  }
-
-  circle {
-    fill: RGB(var(--scene-global));
-    stroke: RGB(var(--scene-paper));
-    stroke-width: 1;
-  }
-}
-
-.dark .visitors {
-  background: #26272b;
-}
-
-.dark .visitors .mapmyvisitors-map {
-  background-image: url('https://mapmyvisitors.com/generated_content/backs/bg-w_900-co_26272b-cl_565b64.png') !important;
-}
-
-// Visitor map drawn by this site
-.visitors.visitors-own {
-  max-width: 330px;
-  background: var(--net-panel);
-
   svg {
     display: block;
     width: 100%;
@@ -1030,6 +991,7 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
 
   circle {
     fill: RGBA(var(--scene-global), 0.75);
+    stroke: RGB(var(--scene-paper));
     stroke-width: 3;
   }
 

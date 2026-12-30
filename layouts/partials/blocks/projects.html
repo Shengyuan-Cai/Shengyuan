@@ -9,7 +9,7 @@
     {{ $image := .Resources.GetMatch .Params.figure.file }}
     {{ $small := $image.Resize (printf "%dx webp q75" (math.Min $image.Width 2000 | int)) }}
     {{ $paper := .Params.url_pdf }}{{ with .Params.doi }}{{ $paper = printf "https://doi.org/%s" . }}{{ end }}
-    <li class="project">
+    <li class="project{{ if gt (len .Params.authors) 10 }} project-many-authors{{ end }}">
       <a class="project-figure" href="{{ $paper }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"
          style="--x:{{ .Params.figure.focus_x }}%; --y:{{ .Params.figure.focus_y }}%; --zoom:{{ .Params.figure.zoom }}">
         <img src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="" loading="lazy">
@@ -18,7 +18,7 @@
       <h2><a href="{{ $paper }}" target="_blank" rel="noopener">{{ .Title }}</a></h2>
       {{ with .Params.title_original }}<p class="project-original" lang="en">{{ . }}</p>{{ end }}
       <p class="project-authors">{{ range $i, $name := .Params.authors }}{{ if $i }}, {{ end }}{{ if eq $name $author }}<b>{{ $name }}</b>{{ else }}{{ $name }}{{ end }}{{ end }}</p>
-      {{/* Phones: first author, me and last author */}}
+      {{/* On phones, and for long lists on wide screens: first author, me and last author */}}
       {{ $names := .Params.authors }}{{ $last := sub (len $names) 1 }}{{ $me := 0 }}{{ range $i, $name := $names }}{{ if eq $name $author }}{{ $me = $i }}{{ end }}{{ end }}
       <p class="project-authors-short">{{ if gt $me 0 }}{{ index $names 0 }}, {{ end }}{{ if gt $me 1 }}…, {{ end }}<b>{{ $author }}</b>{{ if lt $me (sub $last 1) }}, …{{ end }}{{ if lt $me $last }}, {{ index $names $last }}{{ end }}</p>
       <p class="project-venue">{{ .Params.venue }} {{ .Date.Format "2006" }}</p>
