@@ -118,7 +118,7 @@ sections:
           bow: 26
           company: 柏林夏里特医学院
           role: 博士研究生
-          people: Andrea Kühn 教授、Yangfan Peng 教授
+          people: Andrea Kühn 教授、Yangfan Peng 博士
           focus: 目标导向运动背后的神经群体动力学，与牛津大学 Andrew Sharott 教授合作。
 
   - block: visitor_map

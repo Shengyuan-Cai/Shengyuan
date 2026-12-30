@@ -122,7 +122,7 @@ sections:
           bow: 26
           company: Charité – Universitätsmedizin Berlin
           role: PhD student
-          people: Prof. Andrea Kühn, Prof. Yangfan Peng
+          people: Prof. Andrea Kühn, Dr. Yangfan Peng
           focus: Population dynamics underlying goal-directed movement, in collaboration with Prof. Andrew Sharott, University of Oxford.
 
   - block: visitor_map

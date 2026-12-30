@@ -69,7 +69,7 @@ social:
 highlight_name: true
 ---
 
-Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, in the [Connectivity and Dynamics Lab](https://cbn.charite.de/en/research/connectivity_and_dynamics_lab) of Dr. Yangfan Peng, co-supervised by Prof. Andrea Kühn. I also collaborate with Prof. Andrew Sharott at the University of Oxford.
+Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, in the [Connectivity and Dynamics Lab](https://cbn.charite.de/en/research/connectivity_and_dynamics_lab) of [Dr. Yangfan Peng](https://scholar.google.com/citations?user=vj8R82AAAAAJ&hl=en), co-supervised by [Prof. Andrea Kühn](https://scholar.google.com/citations?user=3sSXEQwAAAAJ&hl=en). I also collaborate with [Prof. Andrew Sharott](https://scholar.google.com/citations?user=OoBZPoUAAAAJ&hl=en) at the University of Oxford.
 {style="text-align: justify;"}
 
 I completed my MRes in Neurotechnology at Imperial College London with [Prof. Simon R. Schultz](https://scholar.google.com/citations?user=OGhN4WkAAAAJ&hl=en&oi=ao).
