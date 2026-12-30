@@ -8,7 +8,10 @@
  * 5. Global:   all of them feed one plane together.
  *
  * The brain turns with the mouse, pointing at a component makes it fire and a
- * click goes to the next step. Colours: --region-* in custom.scss.
+ * click goes to the next step. Scrolling the page moves through the keyframes, one
+ * for every small scroll: down for the next one, up for the one before. The section
+ * stays in place until all have passed (custom.scss). When the
+ * scrolling stops, the scene plays on from there. Colours: --region-* in custom.scss.
  *
  * Shapes: Allen Mouse Brain Common Coordinate Framework (CCFv3), simplified, in
  * assets/media/opening/brain.bin. The file holds seven blocks: the brain,
@@ -26,6 +29,12 @@
   const TAU = Math.PI * 2;
   // Start of each step and length of the loop, in seconds.
   const STEPS = {together: 0, apart: 3.4, private: 6, pairs: 9.2, global: 13, back: 18.6, end: 21.2};
+  // Keyframes for scrolling: the moment when each step is complete, and when it counts as reached.
+  const KEYS = [0, 5.8, 7.4, 10.8, 14.8];
+  const REACHED = [0, STEPS.apart + 1, STEPS.private + 0.5, STEPS.pairs + 0.6, STEPS.global + 0.7, STEPS.back + 1];
+  const FIRST_SCROLL = 30; // pixels to the first keyframe
+  const NEXT_SCROLL = 100; // pixels to every further one, about one click of a mouse wheel
+  const REST = 900; // ms without scrolling until the scene plays on
   const COUNT = 6;
   const PAIRS = [0, 1, 2]; // pair p holds the components 2p and 2p + 1
   const TRAIL = 0.78; // share of a full turn that stays visible behind a trajectory
@@ -66,6 +75,10 @@
   let clock = 0; // like time, but never jumps
   let last = 0;
   let frame = 0;
+  let target = null; // number of the keyframe that scrolling asks for; counts on over the loops
+  let scrolledAt = -Infinity;
+  let travel = 0; // pixels scrolled since the last keyframe
+  let needed = FIRST_SCROLL;
   let visible = true;
   const turn = {yaw: 0, pitch: 0, sway: 1};
   let pointer = null; // the mouse: {x, y} in the section
@@ -478,11 +491,47 @@
 
   /* ---------- Time and interaction ---------- */
 
+  function keyTime(n) {
+    const loops = Math.floor(n / KEYS.length);
+    return KEYS[n - loops * KEYS.length] + loops * STEPS.end;
+  }
+
+  // Scrolling by d pixels; positive is down.
+  function scrolled(d) {
+    if (!d || !visible || !brain || reducedMotion.matches) return;
+    const at = performance.now();
+    if (at - scrolledAt > REST || d * travel < 0) {
+      travel = 0;
+      needed = FIRST_SCROLL;
+    }
+    scrolledAt = at;
+    travel += d;
+    while (Math.abs(travel) >= needed) {
+      const step = Math.sign(travel);
+      if (target === null) target = REACHED.filter((s) => s <= time).length - 1;
+      target += step;
+      travel -= step * needed;
+      needed = NEXT_SCROLL;
+    }
+  }
+
   function loop(at) {
     const dt = Math.max(0, Math.min(at - last, 250)) / 1000;
     last = at;
     clock += dt;
-    time = (time + dt) % STEPS.end;
+    if (target === null) {
+      time = (time + dt) % STEPS.end;
+    } else {
+      const goal = keyTime(target);
+      time += (goal - time) * (1 - Math.exp(-dt * 9)); // fast forward or back
+      if (Math.abs(goal - time) < 0.02) time = goal;
+      if (time === goal && at - scrolledAt > REST) target = null;
+      if (time < 0 || time >= STEPS.end) {
+        const loops = Math.floor(time / STEPS.end);
+        time -= loops * STEPS.end;
+        if (target !== null) target -= loops * KEYS.length;
+      }
+    }
     // The side under the mouse follows it closely; without the mouse the brain turns back slowly.
     const follow = 1 - Math.exp(-dt * (pointer ? 16 : 2.5));
     const toYaw = pointer ? 1.4 * Math.tanh((pointer.x - brain.x) / (brain.scale * 0.75)) : 0;
@@ -536,8 +585,22 @@
   });
   stage.addEventListener('click', (e) => {
     if (e.target.closest('a') || reducedMotion.matches) return;
+    target = null;
     time = [STEPS.apart, STEPS.private, STEPS.pairs, STEPS.global, STEPS.back].find((s) => s > time) || STEPS.together;
   });
+
+  let page = Math.max(0, window.scrollY);
+  window.addEventListener('scroll', () => {
+    const y = Math.max(0, window.scrollY);
+    const d = y - page;
+    page = y;
+    if (Math.abs(d) < window.innerHeight) scrolled(d); // longer jumps come from links, not from scrolling
+  }, {passive: true});
+  // At the top of the page, scrolling up moves nothing, but still goes to the keyframe before.
+  // `page` is still above 0 while the scroll that reaches the top is waiting to be counted.
+  window.addEventListener('wheel', (e) => {
+    if (e.deltaY < 0 && window.scrollY <= 0 && page <= 0 && !e.ctrlKey) scrolled(e.deltaY * (e.deltaMode ? 33 : 1));
+  }, {passive: true});
 
   new MutationObserver(() => {
     readColors();

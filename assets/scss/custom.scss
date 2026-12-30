@@ -175,10 +175,21 @@ html:lang(zh) {
     max-width: none;
     padding: 0;
   }
+
+  // The section stays in place while scrolling moves through the keyframes of the brain
+  // (four scrolls of 100 px and a rest, see assets/js/brain-scene.js)
+  @media (prefers-reduced-motion: no-preference) {
+    .container::after {
+      content: "";
+      display: block;
+      height: 440px;
+    }
+  }
 }
 
 .opening {
-  position: relative;
+  position: sticky;
+  top: 70px;
   height: calc(100vh - 70px);
   height: calc(100svh - 70px);
   min-height: 600px;
