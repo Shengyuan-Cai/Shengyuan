@@ -17,7 +17,7 @@ authors:
 
 date: "2026-12-18T00:00:00Z"
 doi: "10.1186/s10194-026-02483-z"
-url_pdf: /papers/ju-2022-spinal-cord-imaging-preprint.pdf
+url_pdf: /papers/ju-2026-spinal-cord-neural-coding.pdf
 
 # 2 = Journal article
 publication_types: ["article-journal"]
