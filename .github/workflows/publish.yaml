@@ -7,9 +7,9 @@ on:
   # Trigger the workflow every time you push to the `main` branch
   push:
     branches: ["main"]
-  # Once a day, to update the visitor map
+  # Every hour, to update the visitor map
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "7 * * * *"
   # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
 

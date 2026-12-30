@@ -1,6 +1,6 @@
 {{/* Small world map of the countries that visitors come from, counted by GoatCounter.
      The counter runs on every page: layouts/partials/hooks/body-end/visitor-counter.html
-     Numbers: static/visitors.json, from scripts/fetch-visitors.py, once a day.
+     Numbers: static/visitors.json, from scripts/fetch-visitors.py, every hour.
      Map and countries: Natural Earth (public domain). Styles: assets/scss/custom.scss */}}
 {{ $block := .wcBlock }}
 {{ $visitors := dict "total" 0 "countries" dict }}
