@@ -6,4 +6,13 @@
   <h2>{{ $block.content.title }}</h2>
   <script id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d={{ . }}&cl=c9d0d8&w=a" async></script>
 </div>
+{{ if ne site.Language.Lang "en" }}
+{{/* The widget only speaks English */}}
+<script>
+  new MutationObserver(() => {
+    const text = document.querySelector('.mapmyvisitors-visitors');
+    if (text && text.textContent.includes('Pageviews')) text.textContent = text.textContent.replace('Pageviews', {{ i18n "pageviews" }});
+  }).observe(document.querySelector('.visitors'), {childList: true, subtree: true, characterData: true});
+</script>
+{{ end }}
 {{ end }}

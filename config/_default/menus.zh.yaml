@@ -1,0 +1,17 @@
+# 导航栏链接
+main:
+  - name: 首页
+    url: '#home'
+    weight: 10
+  - name: 关于
+    url: '#about'
+    weight: 20
+  - name: 项目
+    url: '#projects'
+    weight: 30
+  - name: 研究主题
+    url: '#topics'
+    weight: 40
+  - name: 经历
+    url: '#experience'
+    weight: 50

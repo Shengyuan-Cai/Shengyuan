@@ -13,11 +13,11 @@
       {{ range $person_page.Params.social }}
       {{ $prefix := cond (in (slice "fab" "fas" "far" "fal") .icon_pack) "fa" .icon_pack }}
       {{ $scheme := (urls.Parse .link).Scheme }}
-      <li><a href="{{ cond (eq $scheme "") (.link | relLangURL) .link | safeURL }}" {{ if in (slice "http" "https") $scheme }}target="_blank" rel="noopener"{{ end }} aria-label="{{ with .label }}{{ . }}{{ else }}{{ .icon | humanize }}{{ end }}"><i class="{{ .icon_pack }} {{ $prefix }}-{{ .icon }}"></i></a></li>
+      <li><a href="{{ cond (eq $scheme "") (.link | relURL) .link | safeURL }}" {{ if in (slice "http" "https") $scheme }}target="_blank" rel="noopener"{{ end }} aria-label="{{ with .label }}{{ . }}{{ else }}{{ .icon | humanize }}{{ end }}"><i class="{{ .icon_pack }} {{ $prefix }}-{{ .icon }}"></i></a></li>
       {{ end }}
     </ul>
   </div>
-  <a class="opening-credit" href="https://atlas.brain-map.org/" target="_blank" rel="noopener">Brain: Allen CCFv3</a>
+  <a class="opening-credit" href="https://atlas.brain-map.org/" target="_blank" rel="noopener">{{ i18n "brain_credit" }}</a>
 </div>
 {{ $js := resources.Get "js/brain-scene.js" | minify | fingerprint "md5" }}
 <script src="{{ $js.RelPermalink }}" defer></script>

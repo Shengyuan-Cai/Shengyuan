@@ -12,7 +12,7 @@ date: "2026-12-23T00:00:00Z"
 doi: "10.1073/pnas.2612026123"
 
 # 2 = Journal article
-publication_types: ["2"]
+publication_types: ["article-journal"]
 publication: "*Proceedings of the National Academy of Sciences, 123*(52), e2612026123"
 
 abstract: "Using effective connectivity inferred from fMRI, we show that brain networks sit on a continuous spectrum between low-cost and high-efficiency communication. Cognitive tasks move the brain along this spectrum, and the shift is weaker in major depressive disorder."

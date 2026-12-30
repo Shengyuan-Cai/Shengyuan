@@ -1,7 +1,8 @@
 {{/* One card per paper, each with a figure from that paper.
      The figure and its framing are set under `figure` in the paper's index.md:
      focus_x and focus_y (the point the zoom is centred on, in % of the frame) and zoom. Pointing at a card shows the whole figure. */}}
-{{ $author := (site.GetPage "/authors/admin").Title }}
+{{ $me := (site.GetPage "/authors/admin").Params }}
+{{ $author := printf "%s %s" $me.first_name $me.last_name }}
 <div class="col-12">
   <ol class="projects">
     {{ range (where (where site.RegularPages "Section" "publication") "Params.figure" "ne" nil).ByDate.Reverse }}
@@ -15,12 +16,13 @@
       </a>
       <div class="project-text">
       <h2><a href="{{ $paper }}" target="_blank" rel="noopener">{{ .Title }}</a></h2>
+      {{ with .Params.title_original }}<p class="project-original" lang="en">{{ . }}</p>{{ end }}
       <p class="project-authors">{{ range $i, $name := .Params.authors }}{{ if $i }}, {{ end }}{{ if eq $name $author }}<b>{{ $name }}</b>{{ else }}{{ $name }}{{ end }}{{ end }}</p>
       {{/* Phones: first author, me and last author */}}
       {{ $names := .Params.authors }}{{ $last := sub (len $names) 1 }}{{ $me := 0 }}{{ range $i, $name := $names }}{{ if eq $name $author }}{{ $me = $i }}{{ end }}{{ end }}
       <p class="project-authors-short">{{ if gt $me 0 }}{{ index $names 0 }}, {{ end }}{{ if gt $me 1 }}…, {{ end }}<b>{{ $author }}</b>{{ if lt $me (sub $last 1) }}, …{{ end }}{{ if lt $me $last }}, {{ index $names $last }}{{ end }}</p>
       <p class="project-venue">{{ .Params.venue }} {{ .Date.Format "2006" }}</p>
-      <p class="project-links"><a href="{{ $paper }}" target="_blank" rel="noopener">paper</a><a href="{{ .RelPermalink }}">summary</a></p>
+      <p class="project-links"><a href="{{ $paper }}" target="_blank" rel="noopener">{{ i18n "paper" }}</a><a href="{{ .RelPermalink }}">{{ i18n "summary" }}</a></p>
       <p class="project-credit">{{ .Params.figure.credit | markdownify }}</p>
       </div>
     </li>

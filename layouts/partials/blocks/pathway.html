@@ -26,6 +26,7 @@
         <span class="pathway-company">{{ .company }}</span>
         <span class="pathway-role">{{ .role }}</span>
         <span class="pathway-people">{{ .people }}</span>
+        <span class="pathway-focus">{{ .focus | markdownify }}</span>
       </button>
     </li>
     {{ end }}

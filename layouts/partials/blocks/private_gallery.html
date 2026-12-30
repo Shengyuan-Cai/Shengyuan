@@ -4,19 +4,20 @@
 {{ $file := resources.Get "media/private-gallery.bin" | fingerprint "md5" }}
 {{ $js := resources.Get "js/private-gallery.js" | minify | fingerprint "md5" }}
 <div class="col-12 private">
-  <button type="button" class="private-open" aria-label="Private gallery" title="Private gallery"><i class="fas fa-lock"></i></button>
-  <dialog class="private-dialog" data-file="{{ $file.RelPermalink }}" aria-label="Private gallery">
-    <button type="button" class="private-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+  <button type="button" class="private-open" aria-label="{{ i18n "private_gallery" }}" title="{{ i18n "private_gallery" }}"><i class="fas fa-lock"></i></button>
+  <dialog class="private-dialog" data-file="{{ $file.RelPermalink }}" aria-label="{{ i18n "private_gallery" }}"
+          data-opening="{{ i18n "gallery_opening" }}" data-wrong="{{ i18n "gallery_wrong" }}" data-failed="{{ i18n "gallery_failed" }}">
+    <button type="button" class="private-close" aria-label="{{ i18n "gallery_close" }}"><i class="fas fa-xmark"></i></button>
     <form class="private-form">
       <input type="text" name="username" value="gallery" autocomplete="username" hidden>
-      <label for="private-passphrase">Private gallery</label>
+      <label for="private-passphrase">{{ i18n "private_gallery" }}</label>
       <div>
-        <input type="password" id="private-passphrase" autocomplete="current-password" placeholder="Passphrase" required>
-        <button type="submit">Open</button>
+        <input type="password" id="private-passphrase" autocomplete="current-password" placeholder="{{ i18n "passphrase" }}" required>
+        <button type="submit">{{ i18n "gallery_open" }}</button>
       </div>
       <p class="private-message" role="status"></p>
     </form>
-    <div class="rolling" tabindex="0" role="region" aria-label="Photos" hidden></div>
+    <div class="rolling" tabindex="0" role="region" aria-label="{{ i18n "photos" }}" hidden></div>
   </dialog>
 </div>
 <script src="{{ $js.RelPermalink }}" defer></script>

@@ -2,3 +2,5 @@
 <canvas id="neural-bg" aria-hidden="true"></canvas>
 {{ $js := resources.Get "js/neural-background.js" | minify | fingerprint "md5" }}
 <script src="{{ $js.RelPermalink }}" defer></script>
+{{ $switches := resources.Get "js/switches.js" | minify | fingerprint "md5" }}
+<script src="{{ $switches.RelPermalink }}" defer></script>

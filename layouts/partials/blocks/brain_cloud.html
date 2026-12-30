@@ -1,6 +1,7 @@
 {{/* Words from the papers in the shape of a brain. Each word links to its paper and has the paper's colour.
-     The layout is stored in data/brain_cloud.json: `p` is the position of the paper in `papers`. */}}
+     The layout is stored in data/brain_cloud.json (Chinese: brain_cloud_zh.json): `p` is the position of the paper in `papers`. */}}
 {{ $cloud := site.Data.brain_cloud }}
+{{ if eq site.Language.Lang "zh" }}{{ $cloud = site.Data.brain_cloud_zh }}{{ end }}
 {{ $papers := slice }}
 {{ range $cloud.papers }}
   {{ $page := site.GetPage (printf "/publication/%s" .) }}
@@ -8,7 +9,7 @@
 {{ end }}
 <div class="col-12">
   <div class="brain-topics">
-    <svg class="brain-cloud" viewBox="{{ $cloud.viewBox }}" role="group" aria-label="Words from my papers, arranged in the shape of a brain">
+    <svg class="brain-cloud" viewBox="{{ $cloud.viewBox }}" role="group" aria-label="{{ i18n "topics_label" }}">
       {{ range $cloud.outline }}<path class="brain-line" d="{{ . }}"/>{{ end }}
       {{ range $cloud.words }}{{ $paper := index $papers (int .p) }}<a class="brain-word paper-{{ .p }}" href="{{ $paper.url }}" target="_blank" rel="noopener"><title>{{ $paper.title }}</title><text x="{{ .x }}" y="{{ .y }}" font-size="{{ .s }}" textLength="{{ .w }}" lengthAdjust="spacingAndGlyphs">{{ .t }}</text></a>{{ end }}
     </svg>

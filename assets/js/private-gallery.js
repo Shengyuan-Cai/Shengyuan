@@ -59,14 +59,14 @@
     e.preventDefault();
     const button = form.querySelector('[type=submit]');
     button.disabled = true;
-    message.textContent = 'Opening…';
+    message.textContent = dialog.dataset.opening;
     try {
       const photos = await unlock(input.value.trim());
       input.value = '';
       await show(photos);
       message.textContent = '';
     } catch (error) {
-      message.textContent = error.message === 'passphrase' ? 'That passphrase does not fit.' : 'The gallery could not be loaded.';
+      message.textContent = error.message === 'passphrase' ? dialog.dataset.wrong : dialog.dataset.failed;
     }
     button.disabled = false;
   });

@@ -1,0 +1,31 @@
+# Texts of this site's own templates. The theme adds its own.
+- id: toggle_theme
+  translation: Switch between dark and light
+- id: other_language
+  translation: 切换到中文
+- id: brain_credit
+  translation: "Brain: Allen CCFv3"
+- id: paper
+  translation: paper
+- id: summary
+  translation: summary
+- id: topics_label
+  translation: Words from my papers, arranged in the shape of a brain
+- id: pageviews
+  translation: Pageviews
+- id: photos
+  translation: Photos
+- id: private_gallery
+  translation: Private gallery
+- id: passphrase
+  translation: Passphrase
+- id: gallery_open
+  translation: Open
+- id: gallery_close
+  translation: Close
+- id: gallery_opening
+  translation: Opening…
+- id: gallery_wrong
+  translation: That passphrase does not fit.
+- id: gallery_failed
+  translation: The gallery could not be loaded.

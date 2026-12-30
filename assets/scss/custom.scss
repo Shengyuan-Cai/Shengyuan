@@ -130,6 +130,43 @@ $heading-serif: Georgia, 'Times New Roman', serif;
   max-width: 1080px;
 }
 
+// Menu bar: layouts/partials/components/headers/navbar.html
+.theme-toggle .fa-sun,
+.dark .theme-toggle .fa-moon {
+  display: none;
+}
+
+.dark .theme-toggle .fa-sun {
+  display: inline-block;
+}
+
+.language-toggle i {
+  font-size: 1.2em;
+}
+
+// Chinese pages: Chinese typefaces, and no slanted characters
+html:lang(zh) {
+  body,
+  .brain-word {
+    font-family: Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  }
+
+  .home-section h1,
+  .opening-position,
+  #about .section-subheading,
+  #about .portrait-title h3,
+  .visitors h2,
+  .private-form label {
+    font-family: Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'SimSun', serif;
+    font-style: normal;
+    letter-spacing: 0.02em;
+  }
+
+  .pathway-people {
+    font-style: normal;
+  }
+}
+
 // Opening section: layouts/partials/blocks/opening.html
 #home {
   padding: 0;
@@ -356,6 +393,10 @@ $heading-serif: Georgia, 'Times New Roman', serif;
     display: none;
   }
 
+  .project-original {
+    margin-bottom: 0.25rem;
+  }
+
   .project-venue {
     font-style: italic;
   }
@@ -566,6 +607,10 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
   font-style: italic;
 }
 
+.pathway-item .pathway-focus {
+  display: none; // on phones it replaces the line below the row
+}
+
 .pathway-details {
   display: grid;
   margin-top: 0.6rem;
@@ -591,23 +636,7 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
   }
 }
 
-// Small screens: long lists become rows that are swiped sideways
-@mixin swipe-row($width) {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  > li {
-    flex: 0 0 $width;
-    scroll-snap-align: center;
-  }
-}
-
+// Small screens
 @media (max-width: 991px) {
   // Projects: a list with the figure beside the text
   .projects {
@@ -639,10 +668,96 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
     scroll-margin-top: 45px;
   }
 
+  // Experience: a vertical timeline. The chosen position shows what it was about.
   .pathway-row {
-    @include swipe-row(46%);
-    margin: 0.6rem -15px 0;
-    padding: 0 15px;
+    display: block;
+  }
+
+  .pathway-details {
+    display: none;
+  }
+
+  .pathway-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    column-gap: 1.5rem;
+    padding: 0.55rem 0.5rem;
+    border-top: 0;
+
+    // Line and dots
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: calc(31% + 0.95rem);
+    }
+
+    &::before {
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: RGBA(var(--scene-ink), 0.22);
+    }
+
+    &::after {
+      top: 0.95rem;
+      width: 9px;
+      height: 9px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: RGB(var(--scene-global));
+    }
+
+    &.active::after {
+      background: RGB(var(--scene-motor-2));
+    }
+
+    .pathway-years,
+    .pathway-place {
+      grid-column: 1;
+      text-align: right;
+    }
+
+    .pathway-company,
+    .pathway-role,
+    .pathway-people,
+    .pathway-focus {
+      grid-column: 2;
+    }
+
+    .pathway-years,
+    .pathway-company {
+      grid-row: 1;
+      margin: 0;
+    }
+
+    .pathway-place {
+      grid-row: 2 / span 3;
+    }
+
+    .pathway-role {
+      grid-row: 2;
+    }
+
+    .pathway-people {
+      grid-row: 3;
+    }
+
+    &.active .pathway-focus {
+      display: block;
+      grid-row: 4;
+      margin-top: 0.25rem;
+      color: RGB(var(--scene-ink));
+    }
+  }
+
+  .pathway-row li:first-child .pathway-item::before {
+    top: 1rem;
+  }
+
+  .pathway-row li:last-child .pathway-item::before {
+    bottom: calc(100% - 1rem);
   }
 
   .project-authors {

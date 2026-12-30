@@ -19,7 +19,7 @@ date: "2026-12-18T00:00:00Z"
 doi: "10.1186/s10194-026-02483-z"
 
 # 2 = Journal article
-publication_types: ["2"]
+publication_types: ["article-journal"]
 publication: "*The Journal of Headache and Pain, 27*(1), 299"
 
 abstract: "We fixed a miniature two-photon microscope to the spine of freely moving mice and followed the same spinal cord neurons for weeks. In healthy mice, responses to sensory stimuli stay largely stable over time, while nerve injury prolongs recovery and makes neurons overreact to harmless cold."

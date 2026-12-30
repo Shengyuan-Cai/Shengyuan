@@ -1,0 +1,38 @@
+# 本站自有模板的文字，其余由主题提供
+- id: toggle_theme
+  translation: 切换深色/浅色模式
+- id: other_language
+  translation: Switch to English
+- id: brain_credit
+  translation: 脑图谱：Allen CCFv3
+- id: paper
+  translation: 论文
+- id: summary
+  translation: 摘要
+- id: topics_label
+  translation: 来自我的论文的关键词，排列成大脑的形状
+- id: pageviews
+  translation: 次访问
+- id: photos
+  translation: 照片
+- id: private_gallery
+  translation: 私人相册
+- id: passphrase
+  translation: 密码
+- id: gallery_open
+  translation: 打开
+- id: gallery_close
+  translation: 关闭
+- id: gallery_opening
+  translation: 正在打开…
+- id: gallery_wrong
+  translation: 密码不正确。
+- id: gallery_failed
+  translation: 相册加载失败。
+# 替换主题的译文
+- id: interests
+  translation: 研究兴趣
+- id: home
+  translation: 首页
+- id: close
+  translation: 关闭

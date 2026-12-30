@@ -12,6 +12,7 @@
   const REST = 7; // seconds at the current position
   const NS = 'http://www.w3.org/2000/svg';
 
+  const narrow = window.matchMedia('(max-width: 575px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stops = [...root.querySelectorAll('.pathway-stop')];
   const items = [...root.querySelectorAll('.pathway-item')].sort((a, b) => a.dataset.stop - b.dataset.stop);
@@ -96,7 +97,7 @@
     start();
   };
   const release = () => {
-    if (chosen < 0) return;
+    if (chosen < 0 || narrow.matches) return; // on phones the choice stays
     time = 0;
     chosen = -1;
     start();

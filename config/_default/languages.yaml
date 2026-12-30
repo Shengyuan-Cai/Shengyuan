@@ -1,22 +1,22 @@
 # Languages
-#   Create a section for each of your site's languages.
-#   Documentation: https://wowchemy.com/docs/guide/language/
+#   English is the default. Chinese pages are the files that end in `.zh.md`, next to the English ones.
+#   Menu: menus.en.yaml and menus.zh.yaml. Short texts of the templates: i18n/en.yaml and i18n/zh.yaml.
 
-# Default language
 en:
   languageCode: en-us
-  # Uncomment for multi-lingual sites, and move English content into `en` sub-folder.
-  #contentDir: content/en
+  weight: 1
 
-# Uncomment the lines below to configure your website in a second language.
-#zh:
-#  languageCode: zh-Hans
-#  contentDir: content/zh
-#  title: Chinese website title...
-#  params:
-#    description: Site description in Chinese...
-#  menu:
-#    main:
-#      - name: 传
-#        url: '#about'
-#        weight: 1
+zh:
+  languageCode: zh-Hans
+  weight: 2
+  hasCJKLanguage: true
+  title: 蔡盛源的个人网站
+  params:
+    marketing:
+      seo:
+        description: 蔡盛源，柏林夏里特医学院神经科学博士研究生。
+    footer:
+      copyright:
+        notice: '© {year} 蔡盛源。本作品采用 {license} 许可协议。'
+    locale:
+      date_format: '2006年1月2日'
