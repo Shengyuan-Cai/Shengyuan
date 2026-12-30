@@ -2,7 +2,7 @@
 """Encrypt the private gallery for the website.
 
 Photos:      private/gallery/          (stays on this computer, ignored by git)
-Captions:    private/gallery/captions.json
+Captions:    private/gallery/captions.json   (photos are shown in this order)
 Passphrase:  private/passphrase.txt    (edit it to choose your own, at least 16 characters)
 Result:      assets/media/private-gallery.bin   (the only part that is published)
 
@@ -21,9 +21,11 @@ if len(PASSPHRASE.read_text().strip()) < 16:
     sys.exit('The passphrase needs at least 16 characters: everybody can download the encrypted file.')
 
 captions = {k.lower(): v for k, v in json.loads((PHOTOS / 'captions.json').read_text()).items()}
+order = list(captions)
+place = lambda p: (order.index(p.name.lower()) if p.name.lower() in order else len(order), p.name.lower())
 photos = []
 with tempfile.TemporaryDirectory() as folder:
-    for i, photo in enumerate(sorted(PHOTOS.iterdir(), key=lambda p: p.name.lower())):
+    for i, photo in enumerate(sorted(PHOTOS.iterdir(), key=place)):
         if photo.suffix.lower() not in {'.jpg', '.jpeg', '.png', '.heic', '.webp'}:
             continue
         small = Path(folder) / f'{i}.jpg'
