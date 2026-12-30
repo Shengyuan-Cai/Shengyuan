@@ -11,8 +11,6 @@
   translation: 摘要
 - id: topics_label
   translation: 来自我的论文的关键词，排列成大脑的形状
-- id: pageviews
-  translation: 次访问
 - id: photos
   translation: 照片
 - id: private_gallery

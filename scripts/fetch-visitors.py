@@ -21,10 +21,16 @@ ONLINE = 'https://shengyuan-cai.com/visitors.json'
 FILE = pathlib.Path(__file__).parent.parent / 'static' / 'visitors.json'
 
 
-def get(url, headers=None):
+def get(url, headers=None, tries=4):
     request = urllib.request.Request(url, headers={'User-Agent': 'visitor-map', **(headers or {})})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return json.load(response)
+    for wait in range(tries - 1, -1, -1):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return json.load(response)
+        except OSError:  # GoatCounter sometimes answers only at the second try
+            if not wait:
+                raise
+            time.sleep(5)
 
 
 def count(code, token):

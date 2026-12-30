@@ -11,8 +11,6 @@
   translation: summary
 - id: topics_label
   translation: Words from my papers, arranged in the shape of a brain
-- id: pageviews
-  translation: Pageviews
 - id: photos
   translation: Photos
 - id: private_gallery

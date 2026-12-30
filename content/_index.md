@@ -129,7 +129,6 @@ sections:
     id: visitors
     content:
       title: Visitors
-      key: iC3W4SSDcIC-R5ZF4CuhYA1K_Kn1hVT5x6xTmu0FR2o
 
   - block: private_gallery
     id: gallery

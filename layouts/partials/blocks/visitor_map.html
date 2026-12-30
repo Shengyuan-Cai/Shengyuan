@@ -5,12 +5,11 @@
 {{ $block := .wcBlock }}
 {{ $visitors := dict "total" 0 "countries" dict }}
 {{ if fileExists "static/visitors.json" }}{{ $visitors = readFile "static/visitors.json" | transform.Unmarshal }}{{ end }}
-{{ if $visitors.total }}
 {{ $map := site.Data.world_map }}
 {{ $lang := site.Language.Lang }}
 {{ $most := 1 }}
 {{ range $visitors.countries }}{{ $most = math.Max $most . }}{{ end }}
-<div class="visitors visitors-own">
+<div class="visitors">
   <h2>{{ $block.content.title }}</h2>
   <svg viewBox="0 0 {{ $map.width }} {{ $map.height }}" role="img" aria-label="{{ $block.content.title }}">
     <path class="visitors-land" d="{{ $map.dots }}"/>
@@ -25,21 +24,3 @@
   </svg>
   <p>{{ i18n "visits" (int $visitors.total) }} · {{ i18n "countries" (len $visitors.countries) }}</p>
 </div>
-{{ else }}
-{{/* Until GoatCounter has numbers: the widget of mapmyvisitors.com */}}
-{{ with $block.content.key }}
-<div class="visitors">
-  <h2>{{ $block.content.title }}</h2>
-  <script id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d={{ . }}&cl=c9d0d8&w=a" async></script>
-</div>
-{{ if ne site.Language.Lang "en" }}
-{{/* The widget only speaks English */}}
-<script>
-  new MutationObserver(() => {
-    const text = document.querySelector('.mapmyvisitors-visitors');
-    if (text && text.textContent.includes('Pageviews')) text.textContent = text.textContent.replace('Pageviews', {{ i18n "pageviews" }});
-  }).observe(document.querySelector('.visitors'), {childList: true, subtree: true, characterData: true});
-</script>
-{{ end }}
-{{ end }}
-{{ end }}
