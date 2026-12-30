@@ -97,7 +97,7 @@ sections:
           role: Undergraduate research assistant
           people: Prof. Pengfei Wei
           focus: Relationship between neural activity and episodic behaviour under the influence of sepsis.
-        - years: 2021
+        - years: 2021 – 2022
           place: Remote · Bethlehem, PA, USA
           lon: -75.4
           lat: 40.6

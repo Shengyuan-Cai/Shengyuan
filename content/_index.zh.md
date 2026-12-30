@@ -93,7 +93,7 @@ sections:
           role: 本科生研究助理
           people: 蔚鹏飞教授
           focus: 脓毒症影响下神经活动与发作性行为之间的关系。
-        - years: 2021
+        - years: 2021 – 2022
           place: 远程 · 美国伯利恒
           lon: -75.4
           lat: 40.6
