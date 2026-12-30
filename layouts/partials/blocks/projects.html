@@ -2,7 +2,8 @@
      The figure and its framing are set under `figure` in the paper's index.md:
      focus_x and focus_y (the point the zoom is centred on, in % of the frame) and zoom. Pointing at a card shows the whole figure.
      Links: the figure goes to the summary, the title to the original paper (doi),
-     "paper" to a PDF that everybody can open (url_pdf): the published one or else the preprint. */}}
+     "paper" to a PDF that everybody can open (url_pdf): our copy in static/papers for
+     papers with a CC BY license, or else the published PDF or the preprint. */}}
 {{ $me := (site.GetPage "/authors/admin").Params }}
 {{ $author := printf "%s %s" $me.first_name $me.last_name }}
 <div class="col-12">

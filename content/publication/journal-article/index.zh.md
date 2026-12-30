@@ -25,7 +25,7 @@ framework:
 tags:
 - 表征学习
 featured: false
-url_pdf: https://ieeexplore.ieee.org/ielx7/7333/9695946/09795322.pdf
+url_pdf: /papers/cai-2022-graph-sequence-neural-networks.pdf
 image:
   filename: uploads/paper1.png
   focal_point: Smart

@@ -42,7 +42,7 @@ featured: false
 # links:
 # - name: ""
 #   url: ""
-url_pdf: https://ieeexplore.ieee.org/ielx7/7333/9695946/09795322.pdf
+url_pdf: /papers/cai-2022-graph-sequence-neural-networks.pdf
 
 
 # Featured image

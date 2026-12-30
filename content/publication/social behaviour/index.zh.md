@@ -41,7 +41,7 @@ tags:
 - 神经科学
 - 神经行为学
 featured: false
-url_pdf: https://www.nature.com/articles/s42256-023-00776-5.pdf
+url_pdf: /papers/han-2024-social-behaviour-atlas.pdf
 image:
   filename: uploads/paper2.png
   focal_point: Smart

@@ -60,7 +60,7 @@ featured: false
 #- name: 
 
 #   url: ""
-url_pdf: https://www.nature.com/articles/s42256-023-00776-5.pdf
+url_pdf: /papers/han-2024-social-behaviour-atlas.pdf
 
 
 # Featured image
