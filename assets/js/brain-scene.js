@@ -7,11 +7,10 @@
  * 4. Shared:   each pair of neighbours feeds one plane, where both follow the same path.
  * 5. Global:   all of them feed one plane together.
  *
- * The brain turns with the mouse, pointing at a component makes it fire and a
- * click goes to the next step. Scrolling the page moves through the keyframes, one
- * for every small scroll: down for the next one, up for the one before. The section
- * stays in place until all have passed (custom.scss). When the
- * scrolling stops, the scene plays on from there. Colours: --region-* in custom.scss.
+ * Only scrolling moves through these keyframes: a small scroll goes to the next one,
+ * scrolling on to those after it, scrolling up goes back. The page stays at this
+ * section until the last keyframe is shown. The brain turns with the mouse, and
+ * pointing at a component makes it fire. Colours: --region-* in custom.scss.
  *
  * Shapes: Allen Mouse Brain Common Coordinate Framework (CCFv3), simplified, in
  * assets/media/opening/brain.bin. The file holds seven blocks: the brain,
@@ -27,14 +26,14 @@
   if (!stage || !ctx) return;
 
   const TAU = Math.PI * 2;
-  // Start of each step and length of the loop, in seconds.
-  const STEPS = {together: 0, apart: 3.4, private: 6, pairs: 9.2, global: 13, back: 18.6, end: 21.2};
-  // Keyframes for scrolling: the moment when each step is complete, and when it counts as reached.
-  const KEYS = [0, 5.8, 7.4, 10.8, 14.8];
-  const REACHED = [0, STEPS.apart + 1, STEPS.private + 0.5, STEPS.pairs + 0.6, STEPS.global + 0.7, STEPS.back + 1];
-  const FIRST_SCROLL = 30; // pixels to the first keyframe
-  const NEXT_SCROLL = 100; // pixels to every further one, about one click of a mouse wheel
-  const REST = 900; // ms without scrolling until the scene plays on
+  const LAST = 4; // number of the last keyframe; the first one is 0
+  const SPACING = 100; // px of the page per keyframe; custom.scss holds the section for LAST * SPACING
+  const FIRST_SCROLL = 30; // px of scrolling to the first keyframe of a gesture
+  const NEXT_SCROLL = 100; // px to every further one
+  const TOUCH = 0.6; // fingers move further than wheels
+  const PAUSE = 380; // ms that every keyframe gets at least, however fast the scrolling
+  const REST = 2000; // ms that the last keyframe stays before the same gesture can leave the section
+  const GAP = 180; // ms without scrolling after which a new gesture begins
   const COUNT = 6;
   const PAIRS = [0, 1, 2]; // pair p holds the components 2p and 2p + 1
   const TRAIL = 0.78; // share of a full turn that stays visible behind a trajectory
@@ -71,14 +70,17 @@
   let global = null; // plane of all
   let blocks = null; // shapes from brain.bin
   let gl = null;
-  let time = 0;
-  let clock = 0; // like time, but never jumps
+  let step = 0; // the keyframe on screen; fractions are transitions
+  let target = 0; // the keyframe that scrolling asks for
+  let clock = 0; // seconds, for the activity
   let last = 0;
   let frame = 0;
-  let target = null; // number of the keyframe that scrolling asks for; counts on over the loops
+  let reachedAt = -Infinity; // when the target last changed
   let scrolledAt = -Infinity;
-  let travel = 0; // pixels scrolled since the last keyframe
+  let travel = 0; // px scrolled since then
   let needed = FIRST_SCROLL;
+  let force = 0; // size of the latest scroll events; a flick of the trackpad fades out
+  let arrival = 0; // its size at the last keyframe change
   let visible = true;
   const turn = {yaw: 0, pitch: 0, sway: 1};
   let pointer = null; // the mouse: {x, y} in the section
@@ -347,13 +349,10 @@
 
   function draw() {
     if (!brain) return;
-    const t = time;
-    const gone = ease(STEPS.back, 2.2, t);
-    const apart = ease(STEPS.apart, 2.4, t) * (1 - gone);
-    const leave = 1 - ease(STEPS.back - 0.5, 1, t);
-    const own = ease(STEPS.private, 1.1, t) * leave;
-    const paired = ease(STEPS.pairs, 1.4, t) * leave;
-    const all = ease(STEPS.global, 1.6, t) * leave;
+    const apart = ease(0, 1, step);
+    const own = ease(1, 1, step);
+    const paired = ease(2, 1, step);
+    const all = ease(3, 1, step);
     const ownOn = own * mix(1, 0.55, paired) * mix(1, 0.6, all);
     const pairedOn = paired * mix(1, 0.55, all);
 
@@ -491,47 +490,58 @@
 
   /* ---------- Time and interaction ---------- */
 
-  function keyTime(n) {
-    const loops = Math.floor(n / KEYS.length);
-    return KEYS[n - loops * KEYS.length] + loops * STEPS.end;
+  const keyframeAt = (y) => Math.min(LAST, Math.max(0, Math.round(y / SPACING)));
+
+  function goTo(n) {
+    if (n === target) return;
+    target = n;
+    reachedAt = performance.now();
   }
 
-  // Scrolling by d pixels; positive is down.
+  // Scrolling by d pixels (positive is down) while the page is held at this section.
+  // Returns whether the scroll was used here; otherwise the page may move.
   function scrolled(d) {
-    if (!d || !visible || !brain || reducedMotion.matches) return;
     const at = performance.now();
-    if (at - scrolledAt > REST || d * travel < 0) {
+    const size = Math.abs(d);
+    const isNew = at - scrolledAt > GAP || size > 2 * force + 8; // a pause, or a new push
+    scrolledAt = at;
+    force = isNew ? size : Math.max(size, force * 0.9);
+    if ((isNew && Math.abs(travel) < needed) || d * travel < 0) {
       travel = 0;
       needed = FIRST_SCROLL;
     }
-    scrolledAt = at;
-    travel += d;
-    while (Math.abs(travel) >= needed) {
-      const step = Math.sign(travel);
-      if (target === null) target = REACHED.filter((s) => s <= time).length - 1;
-      target += step;
-      travel -= step * needed;
-      needed = NEXT_SCROLL;
-    }
+    if (d > 0 && target === LAST) return !isNew && (at - reachedAt < REST || size < 0.7 * arrival);
+    if (d < 0 && target === 0) return !isNew && window.scrollY > 0;
+    travel = Math.sign(d) * Math.min(needed + NEXT_SCROLL, Math.abs(travel + d));
+    advance(at);
+    return true;
+  }
+
+  // The next keyframe, when enough was scrolled and the one before had its time
+  function advance(at) {
+    if (Math.abs(travel) < needed || at - reachedAt < PAUSE) return;
+    const way = Math.sign(travel);
+    travel -= way * needed;
+    needed = NEXT_SCROLL;
+    arrival = force;
+    goTo(Math.min(LAST, Math.max(0, target + way)));
+    if (target === 0 || target === LAST) travel = 0;
+    window.scrollTo({top: target * SPACING, behavior: 'instant'});
+  }
+
+  // Whether scrolling by d belongs to this section rather than to the page
+  function isHeld(d) {
+    const y = window.scrollY;
+    return brain && !reducedMotion.matches && (d > 0 ? y <= LAST * SPACING : y > 0 && y <= LAST * SPACING);
   }
 
   function loop(at) {
     const dt = Math.max(0, Math.min(at - last, 250)) / 1000;
     last = at;
     clock += dt;
-    if (target === null) {
-      time = (time + dt) % STEPS.end;
-    } else {
-      const goal = keyTime(target);
-      time += (goal - time) * (1 - Math.exp(-dt * 9)); // fast forward or back
-      if (Math.abs(goal - time) < 0.02) time = goal;
-      if (time === goal && at - scrolledAt > REST) target = null;
-      if (time < 0 || time >= STEPS.end) {
-        const loops = Math.floor(time / STEPS.end);
-        time -= loops * STEPS.end;
-        if (target !== null) target -= loops * KEYS.length;
-      }
-    }
+    advance(at);
+    const way = target - step;
+    step += Math.sign(way) * Math.min(Math.abs(way), dt * Math.max(1.5, 2.5 * Math.abs(way)));
     // The side under the mouse follows it closely; without the mouse the brain turns back slowly.
     const follow = 1 - Math.exp(-dt * (pointer ? 16 : 2.5));
     const toYaw = pointer ? 1.4 * Math.tanh((pointer.x - brain.x) / (brain.scale * 0.75)) : 0;
@@ -550,7 +560,7 @@
     cancelAnimationFrame(frame);
     if (!width) return;
     if (reducedMotion.matches) {
-      time = STEPS.back - 1;
+      step = LAST;
       clock = 3;
       draw();
     } else if (visible && !document.hidden) {
@@ -583,24 +593,44 @@
   stage.addEventListener('pointerleave', () => {
     pointer = null;
   });
-  stage.addEventListener('click', (e) => {
-    if (e.target.closest('a') || reducedMotion.matches) return;
-    target = null;
-    time = [STEPS.apart, STEPS.private, STEPS.pairs, STEPS.global, STEPS.back].find((s) => s > time) || STEPS.together;
-  });
-
-  let page = Math.max(0, window.scrollY);
-  window.addEventListener('scroll', () => {
-    const y = Math.max(0, window.scrollY);
-    const d = y - page;
-    page = y;
-    if (Math.abs(d) < window.innerHeight) scrolled(d); // longer jumps come from links, not from scrolling
-  }, {passive: true});
-  // At the top of the page, scrolling up moves nothing, but still goes to the keyframe before.
-  // `page` is still above 0 while the scroll that reaches the top is waiting to be counted.
   window.addEventListener('wheel', (e) => {
-    if (e.deltaY < 0 && window.scrollY <= 0 && page <= 0 && !e.ctrlKey) scrolled(e.deltaY * (e.deltaMode ? 33 : 1));
+    if (e.ctrlKey || !e.cancelable || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (e.target.closest('dialog, .navbar-collapse') || !isHeld(e.deltaY)) return;
+    if (scrolled(e.deltaY * (e.deltaMode ? 33 : 1))) e.preventDefault();
+  }, {passive: false});
+
+  // Touch: the first movement decides whether the whole swipe belongs to this section.
+  let swipe = null; // {x, y, held}
+  window.addEventListener('touchstart', (e) => {
+    const {clientX: x, clientY: y} = e.touches[0];
+    swipe = e.touches.length === 1 && !e.target.closest('dialog, .navbar-collapse') ? {x, y, held: null} : null;
+    travel = 0;
+    needed = FIRST_SCROLL;
   }, {passive: true});
+  window.addEventListener('touchmove', (e) => {
+    if (!swipe) return;
+    const {clientX: x, clientY: y} = e.touches[0];
+    const d = swipe.y - y;
+    if (swipe.held === null) {
+      if (!d && x === swipe.x) return;
+      const leaves = d > 0 ? target === LAST : target === 0;
+      swipe.held = e.cancelable && Math.abs(d) >= Math.abs(x - swipe.x) && isHeld(d) && !leaves;
+    }
+    if (!swipe.held) return;
+    e.preventDefault();
+    scrolledAt = performance.now(); // a finger that rests is still the same swipe
+    if (d) scrolled(d * TOUCH);
+    swipe.y = y;
+  }, {passive: false});
+
+  // Everything else that scrolls (keys, scroll bar, links, coming back from below)
+  const follow = () => {
+    if (window.scrollY > LAST * SPACING) travel = 0;
+    goTo(keyframeAt(window.scrollY));
+  };
+  window.addEventListener('scroll', follow, {passive: true});
+  follow();
+  step = target;
 
   new MutationObserver(() => {
     readColors();

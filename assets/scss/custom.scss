@@ -176,20 +176,25 @@ html:lang(zh) {
     padding: 0;
   }
 
-  // The section stays in place while scrolling moves through the keyframes of the brain
-  // (four scrolls of 100 px and a rest, see assets/js/brain-scene.js)
+  // The section stays in place while scrolling moves through the keyframes of the brain:
+  // LAST * SPACING in assets/js/brain-scene.js
   @media (prefers-reduced-motion: no-preference) {
     .container::after {
       content: "";
       display: block;
-      height: 440px;
+      height: 400px;
     }
   }
 }
 
 .opening {
   position: sticky;
-  top: 70px;
+  top: 70px; // height of the menu bar
+
+  @media (max-width: 991px) {
+    top: 50px;
+  }
+
   height: calc(100vh - 70px);
   height: calc(100svh - 70px);
   min-height: 600px;
