@@ -10,6 +10,7 @@ authors:
 - Quanying Liu
 date: '2026-12-23T00:00:00Z'
 doi: 10.1073/pnas.2612026123
+url_pdf: https://langtaosha.org.cn/lts/en/preprint/view/118/490
 publication_types:
 - article-journal
 publication: '*Proceedings of the National Academy of Sciences, 123*(52), e2612026123'

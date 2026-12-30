@@ -42,7 +42,7 @@ featured: false
 # links:
 # - name: ""
 #   url: ""
-url_pdf: https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9795322
+url_pdf: https://ieeexplore.ieee.org/ielx7/7333/9695946/09795322.pdf
 
 
 # Featured image

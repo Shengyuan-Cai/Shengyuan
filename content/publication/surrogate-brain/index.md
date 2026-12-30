@@ -13,6 +13,7 @@ authors:
 
 date: "2025-04-22T00:00:00Z"
 doi: "10.1038/s41592-025-02654-x"
+url_pdf: https://arxiv.org/pdf/2301.00148
 
 # 2 = Journal article
 publication_types: ["article-journal"]

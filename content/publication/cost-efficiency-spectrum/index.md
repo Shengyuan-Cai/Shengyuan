@@ -10,6 +10,7 @@ authors:
 
 date: "2026-12-23T00:00:00Z"
 doi: "10.1073/pnas.2612026123"
+url_pdf: https://langtaosha.org.cn/lts/en/preprint/view/118/490
 
 # 2 = Journal article
 publication_types: ["article-journal"]

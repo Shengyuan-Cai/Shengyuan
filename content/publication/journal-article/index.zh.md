@@ -25,7 +25,7 @@ framework:
 tags:
 - 表征学习
 featured: false
-url_pdf: https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9795322
+url_pdf: https://ieeexplore.ieee.org/ielx7/7333/9695946/09795322.pdf
 image:
   filename: uploads/paper1.png
   focal_point: Smart

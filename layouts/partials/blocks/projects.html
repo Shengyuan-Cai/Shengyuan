@@ -1,6 +1,8 @@
 {{/* One card per paper, each with a figure from that paper.
      The figure and its framing are set under `figure` in the paper's index.md:
-     focus_x and focus_y (the point the zoom is centred on, in % of the frame) and zoom. Pointing at a card shows the whole figure. */}}
+     focus_x and focus_y (the point the zoom is centred on, in % of the frame) and zoom. Pointing at a card shows the whole figure.
+     Links: the figure goes to the summary, the title to the original paper (doi),
+     "paper" to a PDF that everybody can open (url_pdf): the published one or else the preprint. */}}
 {{ $me := (site.GetPage "/authors/admin").Params }}
 {{ $author := printf "%s %s" $me.first_name $me.last_name }}
 <div class="col-12">
@@ -10,7 +12,7 @@
     {{ $small := $image.Resize (printf "%dx webp q75" (math.Min $image.Width 2000 | int)) }}
     {{ $paper := .Params.url_pdf }}{{ with .Params.doi }}{{ $paper = printf "https://doi.org/%s" . }}{{ end }}
     <li class="project{{ if gt (len .Params.authors) 10 }} project-many-authors{{ end }}">
-      <a class="project-figure" href="{{ $paper }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"
+      <a class="project-figure" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true"
          style="--x:{{ .Params.figure.focus_x }}%; --y:{{ .Params.figure.focus_y }}%; --zoom:{{ .Params.figure.zoom }}">
         <img src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="" loading="lazy">
       </a>
@@ -22,7 +24,7 @@
       {{ $names := .Params.authors }}{{ $last := sub (len $names) 1 }}{{ $me := 0 }}{{ range $i, $name := $names }}{{ if eq $name $author }}{{ $me = $i }}{{ end }}{{ end }}
       <p class="project-authors-short">{{ if gt $me 0 }}{{ index $names 0 }}, {{ end }}{{ if gt $me 1 }}…, {{ end }}<b>{{ $author }}</b>{{ if lt $me (sub $last 1) }}, …{{ end }}{{ if lt $me $last }}, {{ index $names $last }}{{ end }}</p>
       <p class="project-venue">{{ .Params.venue }} {{ .Date.Format "2006" }}</p>
-      <p class="project-links"><a href="{{ $paper }}" target="_blank" rel="noopener">{{ i18n "paper" }}</a><a href="{{ .RelPermalink }}">{{ i18n "summary" }}</a></p>
+      <p class="project-links"><a href="{{ .Params.url_pdf | default $paper }}" target="_blank" rel="noopener">{{ i18n "paper" }}</a><a href="{{ .RelPermalink }}">{{ i18n "summary" }}</a></p>
       <p class="project-credit">{{ .Params.figure.credit | markdownify }}</p>
       </div>
     </li>
