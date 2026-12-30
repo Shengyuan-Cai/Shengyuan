@@ -32,7 +32,7 @@
   const NEXT_SCROLL = 100; // px to every further one
   const TOUCH = 0.6; // fingers move further than wheels
   const PAUSE = 380; // ms that every keyframe gets at least, however fast the scrolling
-  const REST = 2000; // ms that the last keyframe stays before the same gesture can leave the section
+  const REST = 600; // ms that the last keyframe stays before a gesture that goes on can leave the section
   const GAP = 180; // ms without scrolling after which a new gesture begins
   const COUNT = 6;
   const PAIRS = [0, 1, 2]; // pair p holds the components 2p and 2p + 1
@@ -80,7 +80,9 @@
   let travel = 0; // px scrolled since then
   let needed = FIRST_SCROLL;
   let force = 0; // size of the latest scroll events; a flick of the trackpad fades out
-  let arrival = 0; // its size at the last keyframe change
+  let pace = 0; // size of the scrolls over the last fifth of a second
+  let gliding = false; // the fingers have left the trackpad and the scroll is running out
+  let leaving = false; // this gesture may move the page on
   let visible = true;
   const turn = {yaw: 0, pitch: 0, sway: 1};
   let pointer = null; // the mouse: {x, y} in the section
@@ -504,13 +506,25 @@
     const at = performance.now();
     const size = Math.abs(d);
     const isNew = at - scrolledAt > GAP || size > 2 * force + 8; // a pause, or a new push
+    const paused = at - scrolledAt > GAP;
+    const before = paused ? size : pace;
+    pace = before + (size - before) * (1 - Math.exp((scrolledAt - at) / 200));
     scrolledAt = at;
     force = isNew ? size : Math.max(size, force * 0.9);
     if ((isNew && Math.abs(travel) < needed) || d * travel < 0) {
       travel = 0;
       needed = FIRST_SCROLL;
     }
-    if (d > 0 && target === LAST) return !isNew && (at - reachedAt < REST || size < 0.7 * arrival);
+    if (paused || d < 0) gliding = leaving = false;
+    if (size < 0.8 * before) gliding = true;
+    if (d > 0 && target === LAST) {
+      // The page moves on with a new push, also one during the glide of the push before,
+      // or when the fingers simply keep going. Only the glide itself is used up here.
+      const pushed = gliding && size > 1.3 * before + 3;
+      const goesOn = at - reachedAt > REST && size >= 4 && size > 0.8 * before;
+      leaving = leaving || paused || pushed || goesOn;
+      return !leaving;
+    }
     if (d < 0 && target === 0) return !isNew && window.scrollY > 0;
     travel = Math.sign(d) * Math.min(needed + NEXT_SCROLL, Math.abs(travel + d));
     advance(at);
@@ -523,7 +537,6 @@
     const way = Math.sign(travel);
     travel -= way * needed;
     needed = NEXT_SCROLL;
-    arrival = force;
     goTo(Math.min(LAST, Math.max(0, target + way)));
     if (target === 0 || target === LAST) travel = 0;
     window.scrollTo({top: target * SPACING, behavior: 'instant'});
@@ -593,11 +606,11 @@
   stage.addEventListener('pointerleave', () => {
     pointer = null;
   });
-  window.addEventListener('wheel', (e) => {
+  const onWheel = (e) => {
     if (e.ctrlKey || !e.cancelable || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
     if (e.target.closest('dialog, .navbar-collapse') || !isHeld(e.deltaY)) return;
     if (scrolled(e.deltaY * (e.deltaMode ? 33 : 1))) e.preventDefault();
-  }, {passive: false});
+  };
 
   // Touch: the first movement decides whether the whole swipe belongs to this section.
   let swipe = null; // {x, y, held}
@@ -607,7 +620,7 @@
     travel = 0;
     needed = FIRST_SCROLL;
   }, {passive: true});
-  window.addEventListener('touchmove', (e) => {
+  const onTouchMove = (e) => {
     if (!swipe) return;
     const {clientX: x, clientY: y} = e.touches[0];
     const d = swipe.y - y;
@@ -621,12 +634,24 @@
     scrolledAt = performance.now(); // a finger that rests is still the same swipe
     if (d) scrolled(d * TOUCH);
     swipe.y = y;
-  }, {passive: false});
+  };
+
+  // The browser has to wait for these two before it scrolls, so they are only there near this section.
+  let listening = false;
+  function listen() {
+    const near = window.scrollY <= LAST * SPACING + 200;
+    if (near === listening) return;
+    listening = near;
+    const change = near ? 'addEventListener' : 'removeEventListener';
+    window[change]('wheel', onWheel, {passive: false});
+    window[change]('touchmove', onTouchMove, {passive: false});
+  }
 
   // Everything else that scrolls (keys, scroll bar, links, coming back from below)
   const follow = () => {
     if (window.scrollY > LAST * SPACING) travel = 0;
     goTo(keyframeAt(window.scrollY));
+    listen();
   };
   window.addEventListener('scroll', follow, {passive: true});
   follow();
