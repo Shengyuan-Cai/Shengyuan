@@ -74,7 +74,7 @@ sections:
           lat: 36.1
           company: 山东大学
           role: 电子信息工程学士
-          people: 吴强博士
+          people: 吴强教授
           focus: 用于图特征分析的自注意力图卷积网络。优秀本科毕业论文（前 1%）。
         - years: 2022 – 2023
           place: 中国 · 深圳
@@ -83,7 +83,7 @@ sections:
           bow: 0
           company: 南方科技大学
           role: 研究助理
-          people: 刘泉影博士
+          people: 刘泉影教授
           focus: 基于 fMRI 的有效连接，以及早产儿与足月儿的大脑发育。
         - years: 2022 – 2023
           place: 中国 · 深圳
@@ -91,7 +91,7 @@ sections:
           lat: 22.6
           company: 中国科学院深圳先进技术研究院
           role: 本科生研究助理
-          people: 蔚鹏飞博士
+          people: 蔚鹏飞教授
           focus: 脓毒症影响下神经活动与发作性行为之间的关系。
         - years: 2021
           place: 远程 · 美国伯利恒
@@ -100,7 +100,7 @@ sections:
           bow: -110
           company: 理海大学
           role: 本科生研究助理
-          people: Yu Zhang 博士
+          people: Yu Zhang 教授
           focus: 不同干扰范式下的脑机接口算法。
         - years: 2023 – 2024
           place: 英国 · 伦敦
@@ -109,7 +109,7 @@ sections:
           bow: 45
           company: 帝国理工学院
           role: 神经技术研究型硕士，优异（Distinction）
-          people: Simon Schultz 博士
+          people: Simon Schultz 教授
           focus: 用图论分析记忆的编码与提取，并应用于痴呆症研究。
         - years: 2024 – 至今
           place: 德国 · 柏林
@@ -118,7 +118,7 @@ sections:
           bow: 26
           company: 柏林夏里特医学院
           role: 博士研究生
-          people: Andrea Kühn 教授、Yangfan Peng 博士
+          people: Andrea Kühn 教授、Yangfan Peng 教授
           focus: 目标导向运动背后的神经群体动力学，与牛津大学 Andrew Sharott 教授合作。
 
   - block: visitor_map

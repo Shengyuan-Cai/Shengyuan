@@ -78,7 +78,7 @@ sections:
           lat: 36.1
           company: Shandong University
           role: BSc, Electrical and Information Engineering
-          people: Dr. Qiang Wu
+          people: Prof. Qiang Wu
           focus: Graph convolutional networks with self-attention for graph feature analysis. Outstanding bachelor thesis (top 1%).
         - years: 2022 – 2023
           place: Shenzhen, China
@@ -87,7 +87,7 @@ sections:
           bow: 0
           company: SUSTech
           role: Research assistant
-          people: Dr. Quanying Liu
+          people: Prof. Quanying Liu
           focus: Effective connectivity from fMRI, and brain development in preterm and term infants.
         - years: 2022 – 2023
           place: Shenzhen, China
@@ -95,7 +95,7 @@ sections:
           lat: 22.6
           company: Chinese Academy of Sciences, SIAT
           role: Undergraduate research assistant
-          people: Dr. Pengfei Wei
+          people: Prof. Pengfei Wei
           focus: Relationship between neural activity and episodic behaviour under the influence of sepsis.
         - years: 2021
           place: Remote · Bethlehem, PA, USA
@@ -104,7 +104,7 @@ sections:
           bow: -110
           company: Lehigh University
           role: Undergraduate research assistant
-          people: Dr. Yu Zhang
+          people: Prof. Yu Zhang
           focus: Brain–computer interface algorithms under different distraction paradigms.
         - years: 2023 – 2024
           place: London, UK
@@ -113,7 +113,7 @@ sections:
           bow: 45
           company: Imperial College London
           role: MRes Neurotechnology, Distinction
-          people: Dr. Simon Schultz
+          people: Prof. Simon Schultz
           focus: Graph-theoretic analysis of memory encoding and recall, with application to dementia.
         - years: 2024 – present
           place: Berlin, Germany
@@ -122,7 +122,7 @@ sections:
           bow: 26
           company: Charité – Universitätsmedizin Berlin
           role: PhD student
-          people: Prof. Andrea Kühn, Dr. Yangfan Peng
+          people: Prof. Andrea Kühn, Prof. Yangfan Peng
           focus: Population dynamics underlying goal-directed movement, in collaboration with Prof. Andrew Sharott, University of Oxford.
 
   - block: visitor_map
