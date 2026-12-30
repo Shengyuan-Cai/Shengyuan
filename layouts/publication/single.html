@@ -1,0 +1,82 @@
+{{- define "main" -}}
+
+{{ $pub_type_csl := "" }}
+{{ $pub_type_display := "" }}
+{{ if .Params.publication_types }}
+  {{ if reflect.IsSlice .Params.publication_types }}
+    {{ $pub_type_csl = index .Params.publication_types 0 }}
+    {{ $pub_type_display = i18n (printf "pub_%s" (strings.Replace $pub_type_csl "-" "_")) | default (strings.Title $pub_type_csl) }}
+  {{ end }}
+{{ end }}
+
+<div class="pub">
+
+  {{ partial "page_header.html" . }}
+
+  <div class="article-container">
+
+    {{/* Summary: animated framework diagrams (scripts/summary-gifs) with short texts */}}
+    {{ with .Params.framework }}
+    <section class="framework">
+      <h2>{{ i18n "summary_heading" }}</h2>
+      {{ with $.Params.summary }}<p class="framework-lead">{{ . | markdownify }}</p>{{ end }}
+      <p class="framework-tap">{{ i18n "tap_enlarge" }}</p>
+      {{ range $i, $step := . }}
+      {{ $gif := $.Page.Resources.GetMatch (printf "%s.gif" .gif) }}
+      {{ $still := $.Page.Resources.GetMatch (printf "%s-still.png" .gif) }}
+      <figure>
+        <a href="{{ $gif.RelPermalink }}" target="_blank" rel="noopener" aria-label="{{ i18n "open_diagram" }}: {{ .title }}">
+          <picture>
+            {{ with $still }}<source srcset="{{ .RelPermalink }}" media="(prefers-reduced-motion: reduce)">{{ end }}
+            <img src="{{ $gif.RelPermalink }}" width="{{ $gif.Width }}" height="{{ $gif.Height }}" alt="{{ .title }}. {{ .text | plainify }}"{{ if $i }} loading="lazy"{{ end }}>
+          </picture>
+        </a>
+        <figcaption><strong>{{ if gt (len $.Params.framework) 1 }}{{ add $i 1 }}. {{ end }}{{ .title }}</strong><span>{{ .text | markdownify }}</span></figcaption>
+      </figure>
+      {{ end }}
+      <p class="framework-note">{{ i18n "framework_note" }}</p>
+    </section>
+    {{ end }}
+
+    {{/* If the type is Uncategorized, hide the type. */}}
+    {{ if $pub_type_display }}
+    <div class="row">
+      <div class="col-md-1"></div>
+      <div class="col-md-10">
+        <div class="row">
+          <div class="col-12 col-md-3 pub-row-heading">{{ i18n "publication_type" }}</div>
+          <div class="col-12 col-md-9">
+            <a href="{{ (site.GetPage "section" "publication").RelPermalink }}#{{ $pub_type_csl | anchorize }}">
+              {{ $pub_type_display }}
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-1"></div>
+    </div>
+    <div class="d-md-none space-below"></div>
+    {{ end }}
+
+    {{ if .Params.publication }}
+    <div class="row">
+      <div class="col-md-1"></div>
+      <div class="col-md-10">
+        <div class="row">
+          <div class="col-12 col-md-3 pub-row-heading">{{ i18n "publication" }}</div>
+          <div class="col-12 col-md-9">{{ .Params.publication | markdownify }}</div>
+        </div>
+      </div>
+      <div class="col-md-1"></div>
+    </div>
+    <div class="d-md-none space-below"></div>
+    {{ end }}
+
+    <div class="space-below"></div>
+
+    <div class="article-style">{{ .Content }}</div>
+
+    {{ partial "page_footer" . }}
+
+  </div>
+</div>
+{{- end -}}

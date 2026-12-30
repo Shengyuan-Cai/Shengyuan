@@ -24,7 +24,15 @@ publication_types: ["article-journal"]
 publication: "*IEEE Transactions on Neural Systems and Rehabilitation Engineering, 30*(1716-1726)"
 publication_short: ""
 
-abstract: In this study, we propose a graph sequence neural network (GSNN) to accurately decode patterns of motor imagery from electroencephalograms (EEGs) in the presence of distractions. GSNN aims to build subgraphs by exploiting biological topologies among brain regions to capture local and global relationships across characteristic channels. Specifically, we model the similarity between pairwise EEG channels by the adjacency matrix of the graph sequence neural network. In addition, we propose a node domain attention selection network in which the connection and sparsity of the adjacency matrix can be adjusted dynamically according to the EEG signals acquired from different subjects. Extensive experiments on the public Berlin-distraction dataset show that in most experimental settings, our model performs considerably better than the state-of-the-art models. Moreover, comparative experiments indicate that our proposed node domain attention selection network plays a crucial role in improving the sensibility and adaptability of the GSNN model. The results show that the GSNN algorithm obtained superior classification accuracy (The average value of Recall, Precision, and F-score were 80.44%, 81.07% and 80.54%) compared to the state-of-the-art models. Finally, in the process of extracting the intermediate results, the relationships between important brain regions and channels were revealed to different influences in distraction themes.
+# Summary page: one sentence, then the framework GIFs (drawn by scripts/summary-gifs)
+summary: "Can we tell which hand someone imagines moving, even while they are distracted? We treat the EEG channels as a graph and let the network choose the channels that matter."
+framework:
+- gif: gsnn_graph
+  title: "Turn EEG into a brain graph"
+  text: "Each of the 63 channels becomes a node described by 128 numbers. The distance q between two electrodes sets the strength of their link, so the network knows the shape of the head from the start."
+- gif: gsnn_decode
+  title: "Keep the key channels, then decide"
+  text: "Each electrode mixes its signal with its neighbours, and attention keeps the most informative ones to decide between left and right hand. A second branch pushes the network to ignore differences between training data and new data. It still works when people are distracted."
 
 
 tags:
@@ -42,7 +50,7 @@ url_pdf: https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9795322
 image:
   filename: uploads/paper1.png
   focal_point: Smart
-  preview_only: false
+  preview_only: true
 
 # Associated Projects (optional).
 #   Associate this publication with one or more of your projects.

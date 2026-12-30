@@ -22,7 +22,15 @@ doi: "10.1186/s10194-026-02483-z"
 publication_types: ["article-journal"]
 publication: "*The Journal of Headache and Pain, 27*(1), 299"
 
-abstract: "We fixed a miniature two-photon microscope to the spine of freely moving mice and followed the same spinal cord neurons for weeks. In healthy mice, responses to sensory stimuli stay largely stable over time, while nerve injury prolongs recovery and makes neurons overreact to harmless cold."
+# Summary page: one sentence, then the framework GIFs (drawn by scripts/summary-gifs)
+summary: "How does the spinal cord process sensation while an animal moves freely? We fixed a miniature microscope to the spine of mice and watched the same neurons for weeks."
+framework:
+- gif: spine_record
+  title: "Watch the spinal cord in a moving mouse"
+  text: "A 2.8 g microscope on the back films neurons in the upper layers of the spinal cord. Active neurons get brighter, so we can see which ones answer to an air puff, a pinch or ice. Most answer to at least one of them."
+- gif: spine_weeks
+  title: "Follow the same neurons after nerve injury"
+  text: "After nerve injury, the peak response to a pinch stays the same, but the activity fades more slowly, so the total response grows over 21 days. Responses to cold grow too, while responses to an air puff do not change."
 
 tags:
 - Neuroscience

@@ -15,7 +15,15 @@ doi: "10.1073/pnas.2612026123"
 publication_types: ["article-journal"]
 publication: "*Proceedings of the National Academy of Sciences, 123*(52), e2612026123"
 
-abstract: "Using effective connectivity inferred from fMRI, we show that brain networks sit on a continuous spectrum between low-cost and high-efficiency communication. Cognitive tasks move the brain along this spectrum, and the shift is weaker in major depressive disorder."
+# Summary page: one sentence, then the framework GIFs (drawn by scripts/summary-gifs)
+summary: "Long-range connections help the brain communicate efficiently, but they are costly. We show that brain networks sit on a continuous spectrum between the two, and that thinking moves them along it."
+framework:
+- gif: ce_model
+  title: "Connect regions, but charge for distance"
+  text: "The model learns the connections W that best predict the next moment of brain activity, and pays more for long connections. One setting, λ, decides how much distance counts: at 0.1 many long links survive, at 0.9 mostly short ones do."
+- gif: ce_spectrum
+  title: "One setting, a whole spectrum"
+  text: "Raising λ removes long links, so cost falls, but signals then need more steps to cross the brain. The resting brain sits near λ = 0.7. A demanding task moves healthy brains towards higher cost and efficiency; in depression, the shift is smaller."
 
 tags:
 - Neuroscience

@@ -36,3 +36,11 @@
   translation: 首页
 - id: close
   translation: 关闭
+- id: summary_heading
+  translation: 概要
+- id: open_diagram
+  translation: 打开图示
+- id: framework_note
+  translation: 以上为简化示意图。图中的信号、网络和数据点均为说明原理而模拟，r 和 % 等结果数值来自论文。
+- id: tap_enlarge
+  translation: 点按图示可放大。

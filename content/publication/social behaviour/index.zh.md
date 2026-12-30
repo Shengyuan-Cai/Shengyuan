@@ -27,7 +27,15 @@ publishDate: '2024-01-08T00:00:00Z'
 publication_types:
 - article-journal
 publication: '*Nature Machine Intelligence*(48-61)'
-abstract: 量化动物的社会行为，是揭示互动过程中脑功能与精神疾病的关键一步。基于深度学习的方法已能对多只动物进行精确的姿态估计、身份识别和行为分类，但缺乏标注良好的数据集限制了其应用。本文提出一个计算框架——社会行为图谱（Social Behavior Atlas, SBeA），以克服数据集有限带来的问题。SBeA 只需少得多的标注帧即可完成多动物三维姿态估计，实现无需标签的身份识别，并成功将无监督动态学习用于社会行为分类。经验证，SBeA 能够发现自闭症谱系障碍基因敲除小鼠中此前被忽视的社会行为表型。我们的结果还表明，利用现有的自定义数据集，SBeA 可以在多个物种上取得良好表现。这些发现凸显了 SBeA 在神经科学和生态学领域量化细微社会行为的潜力。
+# Summary page: one sentence, then the framework GIFs (drawn by scripts/summary-gifs)
+summary: "社会行为图谱（SBeA）只需少量标注帧，就能把动物互动的视频变成一张社会行为地图。"
+framework:
+- gif: sbea_track
+  title: "从少量标注到三维姿态"
+  text: "将几百帧标注了轮廓的图像与空场地和真实运动轨迹混合，生成大量自带标注的新场景。训练好的网络在四个相机视角中找到每只动物，并合成为三维姿态。它从每只动物单独活动的视频中学会辨认身份。"
+- gif: sbea_atlas
+  title: "绘制社会行为图谱"
+  text: "三维运动被分解为位移、身体动作和距离。相似的片段被切分成短小的行为模块，并在没有标签的情况下排布到图谱上。该图谱能够区分携带自闭症相关突变的小鼠与其他小鼠。"
 tags:
 - 表征学习
 - 神经科学
@@ -37,7 +45,7 @@ url_pdf: https://www.nature.com/articles/s42256-023-00776-5.pdf
 image:
   filename: uploads/paper2.png
   focal_point: Smart
-  preview_only: false
+  preview_only: true
 venue: Nature Machine Intelligence
 figure:
   file: featured.png

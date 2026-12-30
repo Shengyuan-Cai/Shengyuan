@@ -38,7 +38,15 @@ publication_types: ["article-journal"]
 publication: "*Nature Machine Intelligence*(48-61)"
 publication_short: ""
 
-abstract: The quantification of animal social behaviour is an essential step to reveal brain functions and psychiatric disorders during interaction phases. While deep learning-based approaches have enabled precise pose estimation, identification and behavioural classification of multi-animals, their application is challenged by the lack of well-annotated datasets. Here we show a computational framework, the Social Behavior Atlas (SBeA) used to overcome the problem caused by the limited datasets. SBeA uses a much smaller number of labelled frames for multi-animal three-dimensional pose estimation, achieves label-free identification recognition and successfully applies unsupervised dynamic learning to social behaviour classification. SBeA is validated to uncover previously overlooked social behaviour phenotypes of autism spectrum disorder knockout mice. Our results also demonstrate that the SBeA can achieve high performance across various species using existing customized datasets. These findings highlight the potential of SBeA for quantifying subtle social behaviours in the fields of neuroscience and ecology.
+# Summary page: one sentence, then the framework GIFs (drawn by scripts/summary-gifs)
+summary: "Social Behavior Atlas (SBeA) turns videos of animals interacting into a map of their social behaviour, using only a small number of labelled frames."
+framework:
+- gif: sbea_track
+  title: "From a few labels to 3D poses"
+  text: "A few hundred outlined frames are mixed with empty arenas and real walking paths, which gives many new labelled scenes. The trained network then finds each animal in four camera views and combines them into 3D poses. It learns who is who from videos of each animal alone."
+- gif: sbea_atlas
+  title: "Map social behaviour"
+  text: "The 3D motion is split into locomotion, body movement and distance. Moments that look alike are cut into short modules and placed on a map, without any labels. The map separates mice with an autism-related mutation from other mice."
 
 
 tags:
@@ -60,7 +68,7 @@ url_pdf: https://www.nature.com/articles/s42256-023-00776-5.pdf
 image:
   filename: uploads/paper2.png
   focal_point: Smart
-  preview_only: false
+  preview_only: true
 
 # Associated Projects (optional).
 #   Associate this publication with one or more of your projects.

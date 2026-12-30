@@ -18,7 +18,15 @@ doi: "10.1038/s41592-025-02654-x"
 publication_types: ["article-journal"]
 publication: "*Nature Methods, 22*(6), 1376-1385"
 
-abstract: "We introduce Neural Perturbational Inference (NPI), which trains a neural network as a surrogate brain and perturbs it virtually, region by region, to map whole-brain effective connectivity."
+# Summary page: one sentence, then the framework GIFs (drawn by scripts/summary-gifs)
+summary: "How does activity in one brain region influence all the others? We train an artificial network to behave like the brain, then nudge the network instead of the brain."
+framework:
+- gif: npi_train
+  title: "Train a surrogate brain"
+  text: "A neural network reads the last three steps of brain activity from 360 regions and predicts the next one. The gap between prediction and recording trains it, until its regions move together just as they do in the real brain."
+- gif: npi_perturb
+  title: "Nudge it, region by region"
+  text: "We run the trained network twice, once with a small push to one region and once without. The difference shows which regions it excites or inhibits. Repeating this for every region gives a map of influence across the whole brain."
 
 tags:
 - Neuroscience

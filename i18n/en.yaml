@@ -29,3 +29,11 @@
   translation: That passphrase does not fit.
 - id: gallery_failed
   translation: The gallery could not be loaded.
+- id: summary_heading
+  translation: Summary
+- id: open_diagram
+  translation: Open diagram
+- id: framework_note
+  translation: These diagrams are simplified. The signals, networks and dots are simulated to show the idea; the results, such as r and %, are from the paper.
+- id: tap_enlarge
+  translation: Tap a diagram to enlarge it.
