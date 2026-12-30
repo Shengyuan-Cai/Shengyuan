@@ -1,6 +1,5 @@
 ---
-title: 蔡盛源
-# Latin spelling, as in the author lists of the papers
+title: Shengyuan Cai
 first_name: Shengyuan
 last_name: Cai
 avatar_filename: avatar.jpg
@@ -12,7 +11,6 @@ interests:
   - 神经群体动力学
   - 神经行为学
   - 表征学习
-  - 大脑发育
 
 education:
   courses:
@@ -57,4 +55,4 @@ highlight_name: true
 
 你好！我是柏林夏里特医学院（Charité – Universitätsmedizin Berlin）的博士研究生，在 Yangfan Peng 博士的 [Connectivity and Dynamics 实验室](https://cbn.charite.de/en/research/connectivity_and_dynamics_lab)从事研究，并由 Andrea Kühn 教授共同指导。我也与牛津大学的 Andrew Sharott 教授合作。
 
-我在帝国理工学院获得神经技术研究型硕士学位，导师为 [Simon R. Schultz 教授](https://scholar.google.com/citations?user=OGhN4WkAAAAJ&hl=en&oi=ao)。在此之前，我本科毕业后加入南方科技大学[刘泉影教授](https://scholar.google.ch/citations?hl=en&user=UpP9hJ8AAAAJ&view_op=list_works&sortby=pubdate)课题组，并在深圳先进技术研究院[蔚鹏飞教授](http://bcbdi.siat.ac.cn/index.php/member/showMember/nid/92.shtml)课题组担任研究助理。我本科就读于山东大学崇新学堂，获得本科生科研资助，并与 [Yu Zhang 教授](https://scholar.google.com/citations?user=oDrTEi0AAAAJ&hl=zh-CN)合作。我的研究兴趣包括神经群体动力学、神经行为学、大脑发育和表征学习。欢迎随时和我聊任何话题（桌游爱好者📔🧮，也爱喝茶🍵）！
+我在帝国理工学院获得神经技术研究型硕士学位，导师为 [Simon R. Schultz 教授](https://scholar.google.com/citations?user=OGhN4WkAAAAJ&hl=en&oi=ao)。在此之前，我本科毕业后加入南方科技大学[刘泉影教授](https://scholar.google.ch/citations?hl=en&user=UpP9hJ8AAAAJ&view_op=list_works&sortby=pubdate)课题组，并在深圳先进技术研究院[蔚鹏飞教授](http://bcbdi.siat.ac.cn/index.php/member/showMember/nid/92.shtml)课题组担任研究助理。我本科就读于山东大学崇新学堂，获得本科生科研资助，并与 [Yu Zhang 教授](https://scholar.google.com/citations?user=oDrTEi0AAAAJ&hl=zh-CN)合作。我的研究兴趣包括神经群体动力学、神经行为学和表征学习。欢迎随时和我聊任何话题（桌游爱好者📔🧮，也爱喝茶🍵）！

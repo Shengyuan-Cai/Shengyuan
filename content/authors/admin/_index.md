@@ -19,7 +19,6 @@ interests:
   - Neural population dynamics
   - Neurobehavior
   - Representation learning
-  - Brain development
 
 education:
   courses:
@@ -75,5 +74,5 @@ Hi! I am a PhD student at Charité – Universitätsmedizin Berlin, in the [Conn
 
 I completed my MRes in Neurotechnology at Imperial College London with [Prof. Simon R. Schultz](https://scholar.google.com/citations?user=OGhN4WkAAAAJ&hl=en&oi=ao).
 Before that, I joined the lab of [Prof. Quanying Liu](https://scholar.google.ch/citations?hl=en&user=UpP9hJ8AAAAJ&view_op=list_works&sortby=pubdate) at SUSTech as a post-baccalaureate student and the lab of [Prof. Pengfei Wei](http://bcbdi.siat.ac.cn/index.php/member/showMember/nid/92.shtml) at Shenzhen Institute of Advanced Technology as a research assistant. I did my bachelor's from Chongxin College with an undergraduate research fellowship, Shandong University (SDU), and collaborated with [Prof. Yu Zhang](https://scholar.google.com/citations?user=oDrTEi0AAAAJ&hl=zh-CN). 
-My research interests are neural population dynamics, neurobehavior, brain development, and representation learning. Feel free to talk with me about everything (board game enthusiast 📔🧮, tea person🍵)!
+My research interests are neural population dynamics, neurobehavior, and representation learning. Feel free to talk with me about everything (board game enthusiast 📔🧮, tea person🍵)!
 {style="text-align: justify;"}

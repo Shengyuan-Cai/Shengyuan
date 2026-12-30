@@ -7,7 +7,7 @@
  * 4. Shared:   each pair of neighbours feeds one plane, where both follow the same path.
  * 5. Global:   all of them feed one plane together.
  *
- * Moving the mouse turns the brain, pointing at a component makes it fire and a
+ * The brain turns with the mouse, pointing at a component makes it fire and a
  * click goes to the next step. Colours: --region-* in custom.scss.
  *
  * Shapes: Allen Mouse Brain Common Coordinate Framework (CCFv3), simplified, in
@@ -67,7 +67,8 @@
   let last = 0;
   let frame = 0;
   let visible = true;
-  const turn = {yaw: 0, pitch: 0, toYaw: 0, toPitch: 0};
+  const turn = {yaw: 0, pitch: 0, sway: 1};
+  let pointer = null; // the mouse: {x, y} in the section
   const fire = new Array(COUNT).fill(0);
   let hovered = -1;
 
@@ -343,7 +344,7 @@
     const ownOn = own * mix(1, 0.55, paired) * mix(1, 0.6, all);
     const pairedOn = paired * mix(1, 0.55, all);
 
-    const sway = reducedMotion.matches ? 0 : Math.sin(clock * 0.35) * 0.2;
+    const sway = reducedMotion.matches ? 0 : Math.sin(clock * 0.35) * 0.2 * turn.sway;
     const matrix = rotation(YAW + sway + turn.yaw, PITCH + turn.pitch);
     const shell = mix(1, 0.22, apart) * mix(1, 0.45, own);
 
@@ -360,7 +361,7 @@
       if (!blocks) return {x: part.x, y: part.y, scale: part.size, matrix};
       const block = blocks[i + 1];
       const [dx, dy] = apply(matrix, ...block.centre);
-      const own = rotation(YAW + sway * 1.6 + turn.yaw * 1.4 + (i - 2.5) * 0.12 * apart, PITCH + turn.pitch);
+      const own = rotation(YAW + sway * 1.6 + turn.yaw + (i - 2.5) * 0.12 * apart, PITCH + turn.pitch);
       const lift = Math.sin(apart * Math.PI) * height * 0.03;
       return {
         x: mix(brain.x + dx * brain.scale, part.x, apart),
@@ -482,9 +483,15 @@
     last = at;
     clock += dt;
     time = (time + dt) % STEPS.end;
-    const follow = 1 - Math.exp(-dt * 4);
-    turn.yaw += (turn.toYaw - turn.yaw) * follow;
-    turn.pitch += (turn.toPitch - turn.pitch) * follow;
+    // The side under the mouse follows it closely; without the mouse the brain turns back slowly.
+    const follow = 1 - Math.exp(-dt * (pointer ? 16 : 2.5));
+    const toYaw = pointer ? 1.4 * Math.tanh((pointer.x - brain.x) / (brain.scale * 0.75)) : 0;
+    const down = pointer ? Math.tanh((pointer.y - brain.y) / (brain.scale * 0.6)) : 0;
+    const toPitch = down * (down > 0 ? 0.22 : 0.8); // less downwards, to stay clear of the menu and the name
+    turn.yaw += (toYaw - turn.yaw) * follow;
+    turn.pitch += (toPitch - turn.pitch) * follow;
+    turn.sway += ((pointer ? 0 : 1) - turn.sway) * follow;
+    hovered = pointer && parts.now ? parts.now.findIndex((p, i) => Math.hypot(p.x - pointer.x, p.y - pointer.y) < parts[i].size * 1.1) : -1;
     fire.forEach((v, i) => (fire[i] = i === hovered ? Math.min(1, v + dt * 5) : v * Math.exp(-dt * 2.2)));
     draw();
     frame = requestAnimationFrame(loop);
@@ -520,16 +527,12 @@
   }
 
   stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || !parts.now) return;
+    if (e.pointerType !== 'mouse') return;
     const box = stage.getBoundingClientRect();
-    const [x, y] = [e.clientX - box.left, e.clientY - box.top];
-    turn.toYaw = (x / width - 0.5) * 0.9;
-    turn.toPitch = (y / height - 0.4) * 0.5;
-    hovered = parts.now.findIndex((p, i) => Math.hypot(p.x - x, p.y - y) < parts[i].size * 1.1);
+    pointer = {x: e.clientX - box.left, y: e.clientY - box.top};
   });
   stage.addEventListener('pointerleave', () => {
-    turn.toYaw = turn.toPitch = 0;
-    hovered = -1;
+    pointer = null;
   });
   stage.addEventListener('click', (e) => {
     if (e.target.closest('a') || reducedMotion.matches) return;

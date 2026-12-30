@@ -10,13 +10,13 @@ zh:
   languageCode: zh-Hans
   weight: 2
   hasCJKLanguage: true
-  title: 蔡盛源的个人网站
+  title: Shengyuan's Website
   params:
     marketing:
       seo:
-        description: 蔡盛源，柏林夏里特医学院神经科学博士研究生。
+        description: Shengyuan Cai，柏林夏里特医学院神经科学博士研究生。
     footer:
       copyright:
-        notice: '© {year} 蔡盛源。本作品采用 {license} 许可协议。'
+        notice: '© {year} Shengyuan Cai。本作品采用 {license} 许可协议。'
     locale:
       date_format: '2006年1月2日'
