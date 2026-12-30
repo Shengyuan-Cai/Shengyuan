@@ -281,7 +281,7 @@
 
   function drawTrajectory(p, path, now, color, on, lineWidth) {
     if (on < 0.01) return;
-    const steps = 36;
+    const steps = Math.round(Math.min(30, 10 + p.w / 16)); // fewer pieces on small planes
     const at = (t) => onPlane(p, ...path(t));
     ctx.lineWidth = lineWidth;
     for (let i = 0; i < steps; i++) {
@@ -321,7 +321,13 @@
     for (let j = 0; j < 2; j++) {
       const s = (clock * speed + j / 2 + offset) % 1;
       const alpha = pulses * Math.sin(Math.PI * s);
-      for (let k = 0; k < 7; k++) dot(...at(Math.max(0, s - k * 0.012)), 2.3 - k * 0.24, color, alpha * (1 - k / 7));
+      dot(...at(s), 2.2, color, alpha);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = `rgba(${color}, ${0.45 * alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(...at(Math.max(0, s - 0.07)));
+      ctx.lineTo(...at(s));
+      ctx.stroke();
     }
   }
 
