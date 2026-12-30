@@ -7,20 +7,24 @@
 {{ if fileExists "static/visitors.json" }}{{ $visitors = readFile "static/visitors.json" | transform.Unmarshal }}{{ end }}
 {{ $map := site.Data.world_map }}
 {{ $lang := site.Language.Lang }}
-{{ $most := 1 }}
-{{ range $visitors.countries }}{{ $most = math.Max $most . }}{{ end }}
 <div class="visitors">
   <h2>{{ $block.content.title }}</h2>
-  <svg viewBox="0 0 {{ $map.width }} {{ $map.height }}" role="img" aria-label="{{ $block.content.title }}">
-    <path class="visitors-land" d="{{ $map.dots }}"/>
-    {{ range $code, $count := $visitors.countries }}
-    {{ with index site.Data.countries $code }}
-    {{ $lon := cond (lt .lon $map.west) (add .lon 360) .lon }}
-    {{ $x := mul (div (sub (float $lon) $map.west) (float (sub $map.east $map.west))) $map.width }}
-    {{ $y := mul (div (sub $map.north (float .lat)) (float (sub $map.north $map.south))) $map.height }}
-    <circle cx="{{ printf "%.0f" $x }}" cy="{{ printf "%.0f" $y }}" r="{{ printf "%.1f" (add 10 (mul 20 (math.Sqrt (div (float $count) $most)))) }}"><title>{{ index . $lang }}: {{ $count }}</title></circle>
-    {{ end }}
-    {{ end }}
-  </svg>
+  <div class="visitors-map">
+    <svg viewBox="0 0 {{ $map.width }} {{ $map.height }}" role="img" aria-label="{{ $block.content.title }}">
+      <path class="visitors-land" d="{{ $map.dots }}"/>
+      {{/* One dot per country. The radius grows by the number of digits, not by the number itself */}}
+      {{ range $code, $count := $visitors.countries }}
+      {{ with index site.Data.countries $code }}
+      {{ $lon := cond (lt .lon $map.west) (add .lon 360) .lon }}
+      {{ $x := mul (div (sub (float $lon) $map.west) (float (sub $map.east $map.west))) $map.width }}
+      {{ $y := mul (div (sub $map.north (float .lat)) (float (sub $map.north $map.south))) $map.height }}
+      <circle cx="{{ printf "%.0f" $x }}" cy="{{ printf "%.0f" $y }}" r="{{ printf "%.1f" (add 7 (mul 2.5 (div (math.Log (float $count)) (math.Log 10)))) }}" data-label="{{ index . $lang }} · {{ i18n "visits" (int $count) }}"/>
+      {{ end }}
+      {{ end }}
+    </svg>
+    <span class="visitors-label" role="status" hidden></span>
+  </div>
   <p>{{ i18n "visits" (int $visitors.total) }} · {{ i18n "countries" (len $visitors.countries) }}</p>
 </div>
+{{ $js := resources.Get "js/visitor-map.js" | minify | fingerprint "md5" }}
+<script src="{{ $js.RelPermalink }}" defer></script>

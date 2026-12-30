@@ -970,7 +970,7 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
 }
 
 .visitors {
-  max-width: 330px;
+  max-width: 380px;
   margin: 0 auto;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--net-border);
@@ -989,17 +989,40 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
     width: 100%;
   }
 
-  circle {
-    fill: RGBA(var(--scene-global), 0.75);
-    stroke: RGB(var(--scene-paper));
-    stroke-width: 3;
-  }
-
   p {
     margin: 0.3rem 0 0;
     font-size: 0.78rem;
     color: RGBA(var(--scene-ink), 0.72);
   }
+}
+
+.visitors-map {
+  position: relative;
+
+  circle {
+    fill: RGB(var(--scene-global));
+    stroke: transparent;
+    stroke-width: 16;
+
+    &.active {
+      stroke: RGBA(var(--scene-global), 0.35);
+      cursor: pointer;
+    }
+  }
+}
+
+.visitors-label {
+  position: absolute;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--net-border);
+  border-radius: 4px;
+  background: RGB(var(--scene-paper));
+  color: RGB(var(--scene-ink));
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 6px));
+  pointer-events: none;
 }
 
 .visitors-land {
