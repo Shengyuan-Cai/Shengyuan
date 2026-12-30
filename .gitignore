@@ -11,3 +11,6 @@ go.sum
 
 # Photos and passphrase of the private gallery: never publish
 /private/
+
+# Numbers for the visitor map, fetched before every build
+/static/visitors.json

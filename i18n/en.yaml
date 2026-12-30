@@ -37,3 +37,11 @@
   translation: These diagrams are simplified. The signals, networks and dots are simulated to show the idea; the results, such as r and %, are from the paper.
 - id: tap_enlarge
   translation: Tap a diagram to enlarge it.
+- id: visits
+  translation:
+    one: "{{ .Count }} visit"
+    other: "{{ .Count }} visits"
+- id: countries
+  translation:
+    one: "{{ .Count }} country"
+    other: "{{ .Count }} countries"

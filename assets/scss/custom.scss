@@ -1018,6 +1018,35 @@ $paper-colors: (0: '--scene-global', 1: '--scene-motor-1', 2: '--scene-thalamus'
   background-image: url('https://mapmyvisitors.com/generated_content/backs/bg-w_900-co_26272b-cl_565b64.png') !important;
 }
 
+// Visitor map drawn by this site
+.visitors.visitors-own {
+  max-width: 330px;
+  background: var(--net-panel);
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  circle {
+    fill: RGBA(var(--scene-global), 0.75);
+    stroke-width: 3;
+  }
+
+  p {
+    margin: 0.3rem 0 0;
+    font-size: 0.78rem;
+    color: RGBA(var(--scene-ink), 0.72);
+  }
+}
+
+.visitors-land {
+  fill: none;
+  stroke: RGBA(var(--scene-ink), 0.24);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .project-figure img {
     transition: none;

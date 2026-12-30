@@ -13,6 +13,9 @@ appearance:
 
 # SEO
 
+# Site code of goatcounter.com, for the visitor map. Empty: no counter.
+goatcounter: 'shengyuan'
+
 marketing:
   seo:
     site_type: Person

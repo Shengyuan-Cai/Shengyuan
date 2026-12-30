@@ -1,6 +1,32 @@
-{{/* Small world map of visitors (mapmyvisitors.com), restyled in assets/scss/custom.scss.
-     `key` is the `d=` value and `stats` the statistics page from the widget code. */}}
+{{/* Small world map of the countries that visitors come from, counted by GoatCounter.
+     The counter runs on every page: layouts/partials/hooks/body-end/visitor-counter.html
+     Numbers: static/visitors.json, from scripts/fetch-visitors.py, once a day.
+     Map and countries: Natural Earth (public domain). Styles: assets/scss/custom.scss */}}
 {{ $block := .wcBlock }}
+{{ $visitors := dict "total" 0 "countries" dict }}
+{{ if fileExists "static/visitors.json" }}{{ $visitors = readFile "static/visitors.json" | transform.Unmarshal }}{{ end }}
+{{ if $visitors.total }}
+{{ $map := site.Data.world_map }}
+{{ $lang := site.Language.Lang }}
+{{ $most := 1 }}
+{{ range $visitors.countries }}{{ $most = math.Max $most . }}{{ end }}
+<div class="visitors visitors-own">
+  <h2>{{ $block.content.title }}</h2>
+  <svg viewBox="0 0 {{ $map.width }} {{ $map.height }}" role="img" aria-label="{{ $block.content.title }}">
+    <path class="visitors-land" d="{{ $map.dots }}"/>
+    {{ range $code, $count := $visitors.countries }}
+    {{ with index site.Data.countries $code }}
+    {{ $lon := cond (lt .lon $map.west) (add .lon 360) .lon }}
+    {{ $x := mul (div (sub (float $lon) $map.west) (float (sub $map.east $map.west))) $map.width }}
+    {{ $y := mul (div (sub $map.north (float .lat)) (float (sub $map.north $map.south))) $map.height }}
+    <circle cx="{{ printf "%.0f" $x }}" cy="{{ printf "%.0f" $y }}" r="{{ printf "%.1f" (add 10 (mul 20 (math.Sqrt (div (float $count) $most)))) }}"><title>{{ index . $lang }}: {{ $count }}</title></circle>
+    {{ end }}
+    {{ end }}
+  </svg>
+  <p>{{ i18n "visits" (int $visitors.total) }} · {{ i18n "countries" (len $visitors.countries) }}</p>
+</div>
+{{ else }}
+{{/* Until GoatCounter has numbers: the widget of mapmyvisitors.com */}}
 {{ with $block.content.key }}
 <div class="visitors">
   <h2>{{ $block.content.title }}</h2>
@@ -14,5 +40,6 @@
     if (text && text.textContent.includes('Pageviews')) text.textContent = text.textContent.replace('Pageviews', {{ i18n "pageviews" }});
   }).observe(document.querySelector('.visitors'), {childList: true, subtree: true, characterData: true});
 </script>
+{{ end }}
 {{ end }}
 {{ end }}
